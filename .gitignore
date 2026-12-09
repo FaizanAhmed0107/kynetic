@@ -1,0 +1,18 @@
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local machine paths & secrets (do not commit)
+local.properties
+
+# IntelliJ IDEA / Android Studio files
+.idea/
+*.iml
+
+# Android / OS generated files
+captures/
+*.hprof
+.DS_Store
+Thumbs.db
