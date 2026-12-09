@@ -1,0 +1,5 @@
+[
+  { "id": "upper_body", "name": "Upper Body", "sortOrder": 1 },
+  { "id": "core_trunk", "name": "Core & Trunk", "sortOrder": 2 },
+  { "id": "lower_body", "name": "Lower Body", "sortOrder": 3 }
+]

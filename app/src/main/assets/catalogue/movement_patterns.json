@@ -1,0 +1,13 @@
+[
+  { "id": "horizontal_push", "name": "Horizontal Push", "description": "Pressing resistance away from the torso horizontally." },
+  { "id": "vertical_push", "name": "Vertical Push", "description": "Pressing resistance overhead along the vertical plane." },
+  { "id": "horizontal_pull", "name": "Horizontal Pull", "description": "Rowing resistance toward the torso horizontally." },
+  { "id": "vertical_pull", "name": "Vertical Pull", "description": "Pulling resistance downward or pulling the body upward vertically." },
+  { "id": "elbow_flexion", "name": "Elbow Flexion", "description": "Flexing the elbow joint under load." },
+  { "id": "elbow_extension", "name": "Elbow Extension", "description": "Extending the elbow joint under load." },
+  { "id": "knee_dominant", "name": "Knee Dominant", "description": "Squatting, lunging, and knee-extension lower-body patterns." },
+  { "id": "hip_hinge", "name": "Hip Hinge", "description": "Posterior-chain hip flexion and extension under load." },
+  { "id": "core_flexion_stability", "name": "Trunk Stability & Flexion", "description": "Resisting or producing spinal flexion and trunk rotation." },
+  { "id": "ankle_plantar_flexion", "name": "Ankle Plantar Flexion", "description": "Extending the ankle joint against resistance." },
+  { "id": "loaded_carry", "name": "Loaded Carry", "description": "Transporting external load while stabilizing trunk and grip." }
+]

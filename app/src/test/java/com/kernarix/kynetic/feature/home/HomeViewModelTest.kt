@@ -1,6 +1,7 @@
 package com.kernarix.kynetic.feature.home
 
 import app.cash.turbine.test
+import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
 import com.kernarix.kynetic.core.domain.UserPreferencesRepository
 import com.kernarix.kynetic.core.model.CatalogueStatus
@@ -41,8 +42,9 @@ class HomeViewModelTest {
     fun emitsSeededCatalogueStatusAndUserPreferences() = runTest {
         val statusRepo = FakeCatalogueStatusRepository()
         val prefsRepo = FakeUserPreferencesRepository()
+        val seeder = FakeCatalogueSeeder(statusRepo)
 
-        val viewModel = HomeViewModel(statusRepo, prefsRepo)
+        val viewModel = HomeViewModel(statusRepo, prefsRepo, seeder)
 
         viewModel.uiState.test {
             val initial = awaitItem()
@@ -51,7 +53,8 @@ class HomeViewModelTest {
             testDispatcher.scheduler.advanceUntilIdle()
             val loaded = awaitItem()
             assertFalse(loaded.isLoading)
-            assertEquals("0.1.0-phase0", loaded.catalogueStatus?.catalogueVersion)
+            assertEquals("1.0.0-pilot", loaded.catalogueStatus?.catalogueVersion)
+            assertEquals(26, loaded.catalogueStatus?.exerciseCount)
             assertEquals(WeightUnit.KG, loaded.preferences.weightUnit)
 
             prefsRepo.setWeightUnit(WeightUnit.LB)
@@ -62,17 +65,23 @@ class HomeViewModelTest {
     }
 
     private class FakeCatalogueStatusRepository : CatalogueStatusRepository {
-        private val status = MutableStateFlow<CatalogueStatus?>(null)
+        val status = MutableStateFlow<CatalogueStatus?>(null)
         override fun observeCatalogueStatus(): Flow<CatalogueStatus?> = status
-        override suspend fun ensureSeedPlaceholder(version: String) {
-            if (status.value == null) {
-                status.value = CatalogueStatus(
-                    catalogueVersion = version,
-                    exerciseCount = 0,
-                    muscleCount = 0,
-                    lastSeededEpochMillis = 1234L
-                )
-            }
+        override suspend fun ensureSeedPlaceholder(version: String) = Unit
+    }
+
+    private class FakeCatalogueSeeder(
+        private val statusRepo: FakeCatalogueStatusRepository
+    ) : CatalogueSeeder {
+        override suspend fun seedIfNeeded(): Result<CatalogueStatus> {
+            val seeded = CatalogueStatus(
+                catalogueVersion = "1.0.0-pilot",
+                exerciseCount = 26,
+                muscleCount = 44,
+                lastSeededEpochMillis = 1234L
+            )
+            statusRepo.status.value = seeded
+            return Result.success(seeded)
         }
     }
 

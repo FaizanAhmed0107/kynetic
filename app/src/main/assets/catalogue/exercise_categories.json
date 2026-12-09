@@ -1,0 +1,6 @@
+[
+  { "id": "compound", "name": "Compound" },
+  { "id": "isolation", "name": "Isolation" },
+  { "id": "bodyweight_calisthenics", "name": "Bodyweight" },
+  { "id": "conditioning_carry", "name": "Carry & Conditioning" }
+]

@@ -1,0 +1,15 @@
+[
+  { "id": "chest", "bodyRegionId": "upper_body", "name": "Chest", "sortOrder": 1 },
+  { "id": "shoulders", "bodyRegionId": "upper_body", "name": "Shoulders", "sortOrder": 2 },
+  { "id": "biceps_arm", "bodyRegionId": "upper_body", "name": "Biceps & Anterior Arm", "sortOrder": 3 },
+  { "id": "triceps_arm", "bodyRegionId": "upper_body", "name": "Triceps", "sortOrder": 4 },
+  { "id": "forearms", "bodyRegionId": "upper_body", "name": "Forearms & Grip", "sortOrder": 5 },
+  { "id": "upper_back", "bodyRegionId": "upper_body", "name": "Upper & Mid Back", "sortOrder": 6 },
+  { "id": "lats_lower_back", "bodyRegionId": "upper_body", "name": "Lats & Lower Back", "sortOrder": 7 },
+  { "id": "abdominals", "bodyRegionId": "core_trunk", "name": "Abdominals & Trunk", "sortOrder": 8 },
+  { "id": "glutes_hips", "bodyRegionId": "lower_body", "name": "Glutes & Hips", "sortOrder": 9 },
+  { "id": "quads", "bodyRegionId": "lower_body", "name": "Quadriceps", "sortOrder": 10 },
+  { "id": "hamstrings", "bodyRegionId": "lower_body", "name": "Hamstrings", "sortOrder": 11 },
+  { "id": "adductors_thigh", "bodyRegionId": "lower_body", "name": "Inner & Outer Thigh", "sortOrder": 12 },
+  { "id": "calves_shins", "bodyRegionId": "lower_body", "name": "Calves & Shins", "sortOrder": 13 }
+]

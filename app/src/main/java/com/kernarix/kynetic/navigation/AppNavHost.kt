@@ -25,8 +25,9 @@ import androidx.navigation.compose.rememberNavController
 import com.kernarix.kynetic.core.designsystem.component.KyneticBottomBar
 import com.kernarix.kynetic.core.designsystem.component.KyneticNavItem
 import com.kernarix.kynetic.core.designsystem.component.KyneticTopBar
+import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailRoute
+import com.kernarix.kynetic.feature.exercises.ExercisesRoute
 import com.kernarix.kynetic.feature.home.HomeRoute
-import com.kernarix.kynetic.feature.placeholders.ExercisesScreen
 import com.kernarix.kynetic.feature.placeholders.HistoryScreen
 import com.kernarix.kynetic.feature.placeholders.MusclesScreen
 import com.kernarix.kynetic.feature.placeholders.WorkoutScreen
@@ -81,9 +82,12 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
     }
 
     val isSettings = currentDestination?.hasRoute<KyneticRoute.Settings>() == true
+    val isExerciseDetail = currentDestination?.hasRoute<KyneticRoute.ExerciseDetail>() == true
+    val isTopLevel = !isSettings && !isExerciseDetail
 
     val title = when {
         isSettings -> "Settings"
+        isExerciseDetail -> "Exercise Detail"
         selectedTabId == "workout" -> "Workout"
         selectedTabId == "exercises" -> "Exercises"
         selectedTabId == "muscles" -> "Muscles"
@@ -107,7 +111,7 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
             KyneticTopBar(
                 title = title,
                 subtitle = if (selectedTabId == "home") "OFFLINE GYM INSTRUMENT" else null,
-                onBackClick = if (isSettings) {
+                onBackClick = if (!isTopLevel) {
                     { navController.popBackStack() }
                 } else {
                     null
@@ -120,7 +124,7 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
             )
         },
         bottomBar = {
-            if (!isSettings) {
+            if (isTopLevel) {
                 KyneticBottomBar(
                     items = TopLevelItems,
                     selectedId = selectedTabId.ifEmpty { "home" },
@@ -154,7 +158,16 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
                 WorkoutScreen()
             }
             composable<KyneticRoute.Exercises> {
-                ExercisesScreen()
+                ExercisesRoute(
+                    onExerciseClick = { exerciseId ->
+                        navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable<KyneticRoute.ExerciseDetail> {
+                ExerciseDetailRoute()
             }
             composable<KyneticRoute.Muscles> {
                 MusclesScreen()

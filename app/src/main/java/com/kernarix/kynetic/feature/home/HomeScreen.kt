@@ -66,6 +66,8 @@ fun HomeScreen(
         if (uiState.isLoading) {
             CircularProgressIndicator()
         } else {
+            val exerciseCount = uiState.catalogueStatus?.exerciseCount ?: 0
+            val muscleCount = uiState.catalogueStatus?.muscleCount ?: 0
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -78,7 +80,7 @@ fun HomeScreen(
                 MetricSummary(
                     label = "Catalogue",
                     value = uiState.catalogueStatus?.catalogueVersion ?: "Unseeded",
-                    supportingText = "${uiState.catalogueStatus?.exerciseCount ?: 0} exercises",
+                    supportingText = "$exerciseCount exercises · $muscleCount muscles",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -88,7 +90,7 @@ fun HomeScreen(
 
         EmptyState(
             title = "No workouts recorded yet",
-            description = "Kynetic stores all training records and anatomy data offline on your device. Start a workout or inspect the exercise catalogue once Phase 1 & 2 are active.",
+            description = "Kynetic stores all training records and anatomy data offline on your device. Browse the seeded pilot exercise library or start logging once Phase 2 is active.",
             actionLabel = "Open Exercises",
             onActionClick = onBrowseExercisesClick
         )

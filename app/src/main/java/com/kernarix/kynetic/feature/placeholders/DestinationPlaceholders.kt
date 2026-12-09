@@ -28,22 +28,6 @@ fun WorkoutScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ExercisesScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SectionHeader(title = "Offline exercise library")
-        EmptyState(
-            title = "Pilot catalogue queued for Phase 1",
-            description = "Searchable exercises, aliases, equipment filters, and prime-mover/synergist/stabilizer mappings will populate from versioned local JSON assets."
-        )
-    }
-}
-
-@Composable
 fun MusclesScreen(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier

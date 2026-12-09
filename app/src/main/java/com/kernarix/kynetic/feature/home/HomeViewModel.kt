@@ -2,6 +2,7 @@ package com.kernarix.kynetic.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
 import com.kernarix.kynetic.core.domain.UserPreferencesRepository
 import com.kernarix.kynetic.core.model.CatalogueStatus
@@ -22,8 +23,9 @@ data class HomeUiState(
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val catalogueStatusRepository: CatalogueStatusRepository,
-    userPreferencesRepository: UserPreferencesRepository
+    catalogueStatusRepository: CatalogueStatusRepository,
+    userPreferencesRepository: UserPreferencesRepository,
+    private val catalogueSeeder: CatalogueSeeder
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState> = combine(
@@ -43,7 +45,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            catalogueStatusRepository.ensureSeedPlaceholder(version = "0.1.0-phase0")
+            catalogueSeeder.seedIfNeeded()
         }
     }
 }

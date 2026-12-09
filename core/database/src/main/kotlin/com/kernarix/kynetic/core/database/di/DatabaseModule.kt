@@ -2,8 +2,11 @@ package com.kernarix.kynetic.core.database.di
 
 import android.content.Context
 import androidx.room.Room
+import com.kernarix.kynetic.core.database.DatabaseMigrations
 import com.kernarix.kynetic.core.database.KyneticDatabase
+import com.kernarix.kynetic.core.database.dao.AnatomyDao
 import com.kernarix.kynetic.core.database.dao.CatalogueMetadataDao
+import com.kernarix.kynetic.core.database.dao.ExerciseDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,9 +26,19 @@ object DatabaseModule {
         context,
         KyneticDatabase::class.java,
         KyneticDatabase.DATABASE_NAME
-    ).build()
+    )
+        .addMigrations(DatabaseMigrations.MIGRATION_1_2)
+        .build()
 
     @Provides
     fun provideCatalogueMetadataDao(database: KyneticDatabase): CatalogueMetadataDao =
         database.catalogueMetadataDao()
+
+    @Provides
+    fun provideAnatomyDao(database: KyneticDatabase): AnatomyDao =
+        database.anatomyDao()
+
+    @Provides
+    fun provideExerciseDao(database: KyneticDatabase): ExerciseDao =
+        database.exerciseDao()
 }

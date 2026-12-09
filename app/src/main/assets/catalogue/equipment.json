@@ -1,0 +1,11 @@
+[
+  { "id": "barbell", "name": "Barbell", "category": "free_weight" },
+  { "id": "dumbbell", "name": "Dumbbell", "category": "free_weight" },
+  { "id": "cable", "name": "Cable Machine", "category": "cable" },
+  { "id": "machine", "name": "Selectorized Machine", "category": "machine" },
+  { "id": "smith_machine", "name": "Smith Machine", "category": "machine" },
+  { "id": "bench", "name": "Bench", "category": "support" },
+  { "id": "pullup_dip_station", "name": "Pull-up / Dip Station", "category": "bodyweight_station" },
+  { "id": "kettlebell", "name": "Kettlebell", "category": "free_weight" },
+  { "id": "bodyweight", "name": "Bodyweight", "category": "bodyweight" }
+]

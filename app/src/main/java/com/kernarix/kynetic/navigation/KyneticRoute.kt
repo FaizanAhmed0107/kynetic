@@ -13,6 +13,9 @@ sealed interface KyneticRoute {
     data object Exercises : KyneticRoute
 
     @Serializable
+    data class ExerciseDetail(val exerciseId: String) : KyneticRoute
+
+    @Serializable
     data object Muscles : KyneticRoute
 
     @Serializable

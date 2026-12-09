@@ -3,9 +3,15 @@ package com.kernarix.kynetic.core.data.di
 import com.kernarix.kynetic.core.common.DispatcherProvider
 import com.kernarix.kynetic.core.common.SystemTimeProvider
 import com.kernarix.kynetic.core.common.TimeProvider
+import com.kernarix.kynetic.core.data.catalogue.CatalogueSeederImpl
 import com.kernarix.kynetic.core.data.preferences.UserPreferencesDataStoreRepository
+import com.kernarix.kynetic.core.data.repository.AnatomyRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.CatalogueStatusRepositoryImpl
+import com.kernarix.kynetic.core.data.repository.ExerciseRepositoryImpl
+import com.kernarix.kynetic.core.domain.AnatomyRepository
+import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
+import com.kernarix.kynetic.core.domain.ExerciseRepository
 import com.kernarix.kynetic.core.domain.UserPreferencesRepository
 import dagger.Binds
 import dagger.Module
@@ -31,6 +37,24 @@ abstract class DataBindsModule {
     abstract fun bindCatalogueStatusRepository(
         impl: CatalogueStatusRepositoryImpl
     ): CatalogueStatusRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAnatomyRepository(
+        impl: AnatomyRepositoryImpl
+    ): AnatomyRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindExerciseRepository(
+        impl: ExerciseRepositoryImpl
+    ): ExerciseRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCatalogueSeeder(
+        impl: CatalogueSeederImpl
+    ): CatalogueSeeder
 }
 
 @Module
