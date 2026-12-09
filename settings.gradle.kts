@@ -21,4 +21,11 @@ dependencyResolutionManagement {
 
 rootProject.name = "Kynetic"
 include(":app")
- 
+include(":core:common")
+include(":core:model")
+include(":core:domain")
+include(":core:database")
+include(":core:data")
+include(":core:dataio")
+include(":core:designsystem")
+include(":visualization:anatomy3d")

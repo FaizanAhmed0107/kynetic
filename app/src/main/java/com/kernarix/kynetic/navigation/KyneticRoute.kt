@@ -1,0 +1,23 @@
+package com.kernarix.kynetic.navigation
+
+import kotlinx.serialization.Serializable
+
+sealed interface KyneticRoute {
+    @Serializable
+    data object Home : KyneticRoute
+
+    @Serializable
+    data object Workout : KyneticRoute
+
+    @Serializable
+    data object Exercises : KyneticRoute
+
+    @Serializable
+    data object Muscles : KyneticRoute
+
+    @Serializable
+    data object History : KyneticRoute
+
+    @Serializable
+    data object Settings : KyneticRoute
+}

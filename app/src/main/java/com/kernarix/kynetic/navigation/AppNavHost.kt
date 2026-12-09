@@ -1,0 +1,170 @@
+package com.kernarix.kynetic.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.filled.AccessibilityNew
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.outlined.AccessibilityNew
+import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.kernarix.kynetic.core.designsystem.component.KyneticBottomBar
+import com.kernarix.kynetic.core.designsystem.component.KyneticNavItem
+import com.kernarix.kynetic.core.designsystem.component.KyneticTopBar
+import com.kernarix.kynetic.feature.home.HomeRoute
+import com.kernarix.kynetic.feature.placeholders.ExercisesScreen
+import com.kernarix.kynetic.feature.placeholders.HistoryScreen
+import com.kernarix.kynetic.feature.placeholders.MusclesScreen
+import com.kernarix.kynetic.feature.placeholders.WorkoutScreen
+import com.kernarix.kynetic.feature.settings.SettingsRoute
+
+private val TopLevelItems = listOf(
+    KyneticNavItem(
+        id = "home",
+        label = "Home",
+        icon = Icons.Outlined.Home,
+        selectedIcon = Icons.Filled.Home
+    ),
+    KyneticNavItem(
+        id = "workout",
+        label = "Workout",
+        icon = Icons.Outlined.FitnessCenter,
+        selectedIcon = Icons.Filled.FitnessCenter
+    ),
+    KyneticNavItem(
+        id = "exercises",
+        label = "Exercises",
+        icon = Icons.AutoMirrored.Outlined.ListAlt,
+        selectedIcon = Icons.AutoMirrored.Filled.ListAlt
+    ),
+    KyneticNavItem(
+        id = "muscles",
+        label = "Muscles",
+        icon = Icons.Outlined.AccessibilityNew,
+        selectedIcon = Icons.Filled.AccessibilityNew
+    ),
+    KyneticNavItem(
+        id = "history",
+        label = "History",
+        icon = Icons.Outlined.History,
+        selectedIcon = Icons.Filled.History
+    )
+)
+
+@Composable
+fun KyneticAppShell(modifier: Modifier = Modifier) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+
+    val selectedTabId = when {
+        currentDestination?.hasRoute<KyneticRoute.Home>() == true -> "home"
+        currentDestination?.hasRoute<KyneticRoute.Workout>() == true -> "workout"
+        currentDestination?.hasRoute<KyneticRoute.Exercises>() == true -> "exercises"
+        currentDestination?.hasRoute<KyneticRoute.Muscles>() == true -> "muscles"
+        currentDestination?.hasRoute<KyneticRoute.History>() == true -> "history"
+        else -> ""
+    }
+
+    val isSettings = currentDestination?.hasRoute<KyneticRoute.Settings>() == true
+
+    val title = when {
+        isSettings -> "Settings"
+        selectedTabId == "workout" -> "Workout"
+        selectedTabId == "exercises" -> "Exercises"
+        selectedTabId == "muscles" -> "Muscles"
+        selectedTabId == "history" -> "History"
+        else -> "Kynetic"
+    }
+
+    fun navigateTopLevel(route: KyneticRoute) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            KyneticTopBar(
+                title = title,
+                subtitle = if (selectedTabId == "home") "OFFLINE GYM INSTRUMENT" else null,
+                onBackClick = if (isSettings) {
+                    { navController.popBackStack() }
+                } else {
+                    null
+                },
+                onSettingsClick = if (!isSettings) {
+                    { navController.navigate(KyneticRoute.Settings) { launchSingleTop = true } }
+                } else {
+                    null
+                }
+            )
+        },
+        bottomBar = {
+            if (!isSettings) {
+                KyneticBottomBar(
+                    items = TopLevelItems,
+                    selectedId = selectedTabId.ifEmpty { "home" },
+                    onSelect = { item ->
+                        val target = when (item.id) {
+                            "home" -> KyneticRoute.Home
+                            "workout" -> KyneticRoute.Workout
+                            "exercises" -> KyneticRoute.Exercises
+                            "muscles" -> KyneticRoute.Muscles
+                            "history" -> KyneticRoute.History
+                            else -> KyneticRoute.Home
+                        }
+                        navigateTopLevel(target)
+                    }
+                )
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = KyneticRoute.Home,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable<KyneticRoute.Home> {
+                HomeRoute(
+                    onStartWorkoutClick = { navigateTopLevel(KyneticRoute.Workout) },
+                    onBrowseExercisesClick = { navigateTopLevel(KyneticRoute.Exercises) }
+                )
+            }
+            composable<KyneticRoute.Workout> {
+                WorkoutScreen()
+            }
+            composable<KyneticRoute.Exercises> {
+                ExercisesScreen()
+            }
+            composable<KyneticRoute.Muscles> {
+                MusclesScreen()
+            }
+            composable<KyneticRoute.History> {
+                HistoryScreen()
+            }
+            composable<KyneticRoute.Settings> {
+                SettingsRoute()
+            }
+        }
+    }
+}
