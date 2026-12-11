@@ -165,6 +165,11 @@ class HomeViewModelTest {
         override fun observeActiveSession(): Flow<WorkoutSession?> = activeSession
         override fun observeSession(sessionId: String): Flow<WorkoutSession?> = flowOf(null)
         override fun observeCompletedSessions(limit: Int): Flow<List<WorkoutSessionSummary>> = completed
+        override fun observeCompletedSessionDetailsInRange(
+            startLocalDateIso: String,
+            endLocalDateIso: String
+        ): Flow<List<WorkoutSession>> = flowOf(emptyList())
+        override fun observeAllCompletedSessionDetails(): Flow<List<WorkoutSession>> = flowOf(emptyList())
         override fun observeRecentTrainingDates(sinceLocalDateIso: String): Flow<Set<String>> =
             flowOf(setOf("2026-12-10", "2026-12-08"))
         override fun observeLatestPerformanceForExercises(
@@ -176,6 +181,9 @@ class HomeViewModelTest {
         override suspend fun updateSessionMetadata(sessionId: String, name: String?, notes: String) = Result.success(Unit)
         override suspend fun finishWorkout(sessionId: String): Result<WorkoutSession> = Result.success(activeSession.value!!)
         override suspend fun abandonWorkout(sessionId: String) = Result.success(Unit)
+        override suspend fun deleteWorkout(sessionId: String) = Result.success(Unit)
+        override suspend fun duplicateCompletedWorkoutAsActive(sessionId: String): Result<WorkoutSession> =
+            Result.failure(UnsupportedOperationException())
         override suspend fun addExerciseToSession(sessionId: String, exerciseId: String, variantId: String?): Result<WorkoutExerciseEntry> =
             Result.failure(UnsupportedOperationException())
         override suspend fun removeExerciseFromSession(entryId: String) = Result.success(Unit)

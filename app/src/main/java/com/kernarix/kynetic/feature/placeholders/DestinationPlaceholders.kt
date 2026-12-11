@@ -27,19 +27,3 @@ fun MusclesScreen(modifier: Modifier = Modifier) {
         )
     }
 }
-
-@Composable
-fun HistoryScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SectionHeader(title = "Workout history & analytics")
-        EmptyState(
-            title = "History & date filters queued for Phase 3",
-            description = "Day, week, month, and custom date-range session lists, volume load, and exercise trends will appear here."
-        )
-    }
-}

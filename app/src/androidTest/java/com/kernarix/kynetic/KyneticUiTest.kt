@@ -4,10 +4,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.kernarix.kynetic.core.designsystem.theme.KyneticTheme
+import com.kernarix.kynetic.core.model.AnalyticsDateRange
 import com.kernarix.kynetic.core.model.AnatomicalLevel
 import com.kernarix.kynetic.core.model.CatalogueStatus
 import com.kernarix.kynetic.core.model.ConfidenceLevel
 import com.kernarix.kynetic.core.model.ContributionLevel
+import com.kernarix.kynetic.core.model.DateRangePreset
 import com.kernarix.kynetic.core.model.Equipment
 import com.kernarix.kynetic.core.model.Exercise
 import com.kernarix.kynetic.core.model.ExerciseDetail
@@ -15,11 +17,17 @@ import com.kernarix.kynetic.core.model.ExerciseDifficulty
 import com.kernarix.kynetic.core.model.ExerciseListItem
 import com.kernarix.kynetic.core.model.ExerciseMuscleContribution
 import com.kernarix.kynetic.core.model.ExerciseMuscleMapping
+import com.kernarix.kynetic.core.model.ExposureBand
+import com.kernarix.kynetic.core.model.HeatmapScaleMode
 import com.kernarix.kynetic.core.model.LoadKind
 import com.kernarix.kynetic.core.model.Muscle
 import com.kernarix.kynetic.core.model.MuscleDepthLayer
+import com.kernarix.kynetic.core.model.MuscleExposureSummary
 import com.kernarix.kynetic.core.model.MuscleSideMode
 import com.kernarix.kynetic.core.model.PerformedSet
+import com.kernarix.kynetic.core.model.PeriodAnalyticsSummary
+import com.kernarix.kynetic.core.model.PeriodComparison
+import com.kernarix.kynetic.core.model.PeriodMuscleExposureSummary
 import com.kernarix.kynetic.core.model.ReviewStatus
 import com.kernarix.kynetic.core.model.SetSegment
 import com.kernarix.kynetic.core.model.SetType
@@ -35,6 +43,11 @@ import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailScreen
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailUiState
 import com.kernarix.kynetic.feature.exercises.ExercisesScreen
 import com.kernarix.kynetic.feature.exercises.ExercisesUiState
+import com.kernarix.kynetic.feature.history.HistoryDateGroup
+import com.kernarix.kynetic.feature.history.HistoryScreen
+import com.kernarix.kynetic.feature.history.HistorySection
+import com.kernarix.kynetic.feature.history.HistorySessionItem
+import com.kernarix.kynetic.feature.history.HistoryUiState
 import com.kernarix.kynetic.feature.home.HomeScreen
 import com.kernarix.kynetic.feature.home.HomeUiState
 import com.kernarix.kynetic.feature.workout.RestTimerUiState
@@ -368,6 +381,166 @@ class KyneticUiTest {
         composeRule.onNodeWithText("PRIME MOVERS").assertIsDisplayed()
         composeRule.onNodeWithText("STABILIZERS").assertIsDisplayed()
         composeRule.onNodeWithText("Not separately visualized in 3D").assertIsDisplayed()
+    }
+
+    @Test
+    fun historyScreenDisplaysDateRangePeriodSummaryAndExposureLabels() {
+        val range = AnalyticsDateRange(DateRangePreset.WEEK, "2026-12-05", "2026-12-11")
+        val prevRange = AnalyticsDateRange(DateRangePreset.WEEK, "2026-11-28", "2026-12-04")
+        val summary = WorkoutSessionSummary(
+            id = "w1",
+            name = "Upper A",
+            startedAtEpochMillis = 1000L,
+            endedAtEpochMillis = 3601_000L,
+            localDateIso = "2026-12-10",
+            status = WorkoutSessionStatus.COMPLETED,
+            exerciseCount = 2,
+            completedSetCount = 6,
+            totalSegmentCount = 7,
+            externalVolumeKg = 3200.0
+        )
+        val session = WorkoutSession(
+            id = "w1",
+            name = "Upper A",
+            startedAtEpochMillis = 1000L,
+            endedAtEpochMillis = 3601_000L,
+            localDateIso = "2026-12-10",
+            timezoneId = "UTC",
+            status = WorkoutSessionStatus.COMPLETED
+        )
+        val comparison = PeriodComparison(
+            current = PeriodAnalyticsSummary(
+                range = range,
+                sessionCount = 1,
+                trainingDaysCount = 1,
+                workingSetCount = 6,
+                totalReps = 48,
+                externalVolumeKg = 3200.0,
+                hasNonExternalSegments = false,
+                averageSessionDurationSeconds = 3600,
+                averageRestSeconds = null
+            ),
+            previous = PeriodAnalyticsSummary(
+                range = prevRange,
+                sessionCount = 0,
+                trainingDaysCount = 0,
+                workingSetCount = 0,
+                totalReps = 0,
+                externalVolumeKg = 0.0,
+                hasNonExternalSegments = false,
+                averageSessionDurationSeconds = null,
+                averageRestSeconds = null
+            ),
+            sessionCountDelta = 1,
+            trainingDaysDelta = 1,
+            workingSetDelta = 6,
+            totalRepsDelta = 48,
+            externalVolumeKgDelta = 3200.0
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                HistoryScreen(
+                    uiState = HistoryUiState(
+                        isLoading = false,
+                        selectedRange = range,
+                        selectedSection = HistorySection.SESSIONS,
+                        weightUnit = WeightUnit.KG,
+                        periodComparison = comparison,
+                        dateGroups = listOf(
+                            HistoryDateGroup(
+                                localDateIso = "2026-12-10",
+                                sessions = listOf(HistorySessionItem(session, summary, 3600))
+                            )
+                        )
+                    ),
+                    onSelectPreset = {},
+                    onSelectCustomRange = { _, _ -> },
+                    onSelectSection = {},
+                    onSelectExerciseForTrend = {},
+                    onOpenSessionDetail = {},
+                    onEditSession = {},
+                    onDuplicateSession = {},
+                    onDeleteSession = {},
+                    onDismissError = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("DATE RANGE").assertIsDisplayed()
+        composeRule.onNodeWithText("Upper A").assertIsDisplayed()
+        composeRule.onNodeWithText("3200").assertIsDisplayed()
+    }
+
+    @Test
+    fun historyExposureSectionShowsQualitativeBandsAndDisclaimer() {
+        val range = AnalyticsDateRange(DateRangePreset.WEEK, "2026-12-05", "2026-12-11")
+        val chestMuscle = Muscle(
+            id = "pec_sternal",
+            parentId = null,
+            bodyRegionId = "upper_push",
+            muscleGroupId = "chest",
+            name = "Pectoralis Major (Sternal)",
+            commonName = "Mid Chest",
+            anatomicalLevel = AnatomicalLevel.HEAD,
+            sideMode = MuscleSideMode.LEFT_RIGHT_SPECIFIC,
+            depthLayer = MuscleDepthLayer.SUPERFICIAL,
+            description = "",
+            functionTags = emptyList(),
+            isVisibleIn3D = true,
+            meshNodeIds = emptyList(),
+            source = "pilot",
+            confidenceNotes = "",
+            revision = 1
+        )
+        val exposure = PeriodMuscleExposureSummary(
+            range = range,
+            scaleMode = HeatmapScaleMode.RELATIVE_TO_PERIOD,
+            includeWarmups = false,
+            warmupWeight = 0.25,
+            maxMuscleScoreInPeriod = 3.0,
+            totalCompletedSessions = 1,
+            totalContributingWorkingSets = 3,
+            muscles = listOf(
+                MuscleExposureSummary(
+                    muscle = chestMuscle,
+                    rawExposureScore = 3.0,
+                    leftExposureScore = 3.0,
+                    rightExposureScore = 3.0,
+                    exposureBand = ExposureBand.VERY_HIGH,
+                    leftExposureBand = ExposureBand.VERY_HIGH,
+                    rightExposureBand = ExposureBand.VERY_HIGH,
+                    contributingSetCount = 3,
+                    contributingSessionCount = 1,
+                    contributingExercises = emptyList()
+                )
+            )
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                HistoryScreen(
+                    uiState = HistoryUiState(
+                        isLoading = false,
+                        selectedRange = range,
+                        selectedSection = HistorySection.EXPOSURE,
+                        exposureSummary = exposure
+                    ),
+                    onSelectPreset = {},
+                    onSelectCustomRange = { _, _ -> },
+                    onSelectSection = {},
+                    onSelectExerciseForTrend = {},
+                    onOpenSessionDetail = {},
+                    onEditSession = {},
+                    onDuplicateSession = {},
+                    onDeleteSession = {},
+                    onDismissError = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Mid Chest").assertIsDisplayed()
+        composeRule.onNodeWithText("Very high").assertIsDisplayed()
     }
 
     private fun sampleExercise() = Exercise(

@@ -25,5 +25,8 @@ sealed interface KyneticRoute {
     data object History : KyneticRoute
 
     @Serializable
+    data class HistorySessionDetail(val sessionId: String) : KyneticRoute
+
+    @Serializable
     data object Settings : KyneticRoute
 }

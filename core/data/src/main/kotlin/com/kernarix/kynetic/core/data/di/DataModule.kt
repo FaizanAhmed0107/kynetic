@@ -5,10 +5,12 @@ import com.kernarix.kynetic.core.common.SystemTimeProvider
 import com.kernarix.kynetic.core.common.TimeProvider
 import com.kernarix.kynetic.core.data.catalogue.CatalogueSeederImpl
 import com.kernarix.kynetic.core.data.preferences.UserPreferencesDataStoreRepository
+import com.kernarix.kynetic.core.data.repository.AnalyticsRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.AnatomyRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.CatalogueStatusRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.ExerciseRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.WorkoutRepositoryImpl
+import com.kernarix.kynetic.core.domain.AnalyticsRepository
 import com.kernarix.kynetic.core.domain.AnatomyRepository
 import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
@@ -63,6 +65,12 @@ abstract class DataBindsModule {
     abstract fun bindWorkoutRepository(
         impl: WorkoutRepositoryImpl
     ): WorkoutRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAnalyticsRepository(
+        impl: AnalyticsRepositoryImpl
+    ): AnalyticsRepository
 }
 
 @Module

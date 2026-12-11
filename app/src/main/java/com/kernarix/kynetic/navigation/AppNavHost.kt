@@ -27,8 +27,9 @@ import com.kernarix.kynetic.core.designsystem.component.KyneticNavItem
 import com.kernarix.kynetic.core.designsystem.component.KyneticTopBar
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailRoute
 import com.kernarix.kynetic.feature.exercises.ExercisesRoute
+import com.kernarix.kynetic.feature.history.HistoryRoute
+import com.kernarix.kynetic.feature.history.HistorySessionDetailRoute
 import com.kernarix.kynetic.feature.home.HomeRoute
-import com.kernarix.kynetic.feature.placeholders.HistoryScreen
 import com.kernarix.kynetic.feature.placeholders.MusclesScreen
 import com.kernarix.kynetic.feature.settings.SettingsRoute
 import com.kernarix.kynetic.feature.workout.WorkoutRoute
@@ -84,12 +85,14 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
     val isSettings = currentDestination?.hasRoute<KyneticRoute.Settings>() == true
     val isExerciseDetail = currentDestination?.hasRoute<KyneticRoute.ExerciseDetail>() == true
     val isWorkoutEdit = currentDestination?.hasRoute<KyneticRoute.WorkoutSessionEdit>() == true
-    val isTopLevel = !isSettings && !isExerciseDetail && !isWorkoutEdit
+    val isHistoryDetail = currentDestination?.hasRoute<KyneticRoute.HistorySessionDetail>() == true
+    val isTopLevel = !isSettings && !isExerciseDetail && !isWorkoutEdit && !isHistoryDetail
 
     val title = when {
         isSettings -> "Settings"
         isExerciseDetail -> "Exercise Detail"
         isWorkoutEdit -> "Edit Workout"
+        isHistoryDetail -> "Workout Summary"
         selectedTabId == "workout" -> "Workout"
         selectedTabId == "exercises" -> "Exercises"
         selectedTabId == "muscles" -> "Muscles"
@@ -196,7 +199,41 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
                 MusclesScreen()
             }
             composable<KyneticRoute.History> {
-                HistoryScreen()
+                HistoryRoute(
+                    onOpenSessionDetail = { sessionId ->
+                        navController.navigate(KyneticRoute.HistorySessionDetail(sessionId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onEditSession = { sessionId ->
+                        navController.navigate(KyneticRoute.WorkoutSessionEdit(sessionId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onDuplicatedToActive = {
+                        navigateTopLevel(KyneticRoute.Workout)
+                    }
+                )
+            }
+            composable<KyneticRoute.HistorySessionDetail> {
+                HistorySessionDetailRoute(
+                    onEditSession = { sessionId ->
+                        navController.navigate(KyneticRoute.WorkoutSessionEdit(sessionId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenExerciseDetail = { exerciseId ->
+                        navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onDuplicatedToActive = {
+                        navigateTopLevel(KyneticRoute.Workout)
+                    },
+                    onDeleted = {
+                        navController.popBackStack()
+                    }
+                )
             }
             composable<KyneticRoute.Settings> {
                 SettingsRoute()

@@ -51,6 +51,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM mapping_source")
     fun observeMappingSources(): Flow<List<MappingSourceEntity>>
 
+    @Query("SELECT * FROM exercise_muscle_mapping WHERE review_status IN ('published', 'reviewed')")
+    fun observePublishedMappings(): Flow<List<ExerciseMuscleMappingEntity>>
+
     @Query("SELECT * FROM user_exercise_state WHERE exercise_id = :exerciseId LIMIT 1")
     suspend fun getUserExerciseState(exerciseId: String): UserExerciseStateEntity?
 
