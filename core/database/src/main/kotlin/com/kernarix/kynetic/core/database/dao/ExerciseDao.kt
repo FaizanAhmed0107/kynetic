@@ -32,6 +32,13 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE id = :exerciseId LIMIT 1")
     fun observeExerciseWithRelations(exerciseId: String): Flow<ExerciseWithRelations?>
 
+    @Transaction
+    @Query("SELECT * FROM exercise WHERE id = :exerciseId LIMIT 1")
+    suspend fun getExerciseWithRelations(exerciseId: String): ExerciseWithRelations?
+
+    @Query("SELECT * FROM exercise_variant WHERE id = :variantId LIMIT 1")
+    suspend fun getVariantById(variantId: String): ExerciseVariantEntity?
+
     @Query("SELECT * FROM equipment ORDER BY name ASC")
     fun observeEquipment(): Flow<List<EquipmentEntity>>
 

@@ -243,4 +243,94 @@ object DatabaseMigrations {
             )
         }
     }
+
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `workout_session` (
+                    `id` TEXT NOT NULL,
+                    `name` TEXT,
+                    `started_at_epoch_millis` INTEGER NOT NULL,
+                    `ended_at_epoch_millis` INTEGER,
+                    `local_date_iso` TEXT NOT NULL,
+                    `timezone_id` TEXT NOT NULL,
+                    `status` TEXT NOT NULL,
+                    `notes` TEXT NOT NULL,
+                    `template_id` TEXT,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_session_status` ON `workout_session` (`status`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_session_local_date_iso` ON `workout_session` (`local_date_iso`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_session_started_at_epoch_millis` ON `workout_session` (`started_at_epoch_millis`)")
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `workout_exercise_entry` (
+                    `id` TEXT NOT NULL,
+                    `workout_session_id` TEXT NOT NULL,
+                    `exercise_id` TEXT NOT NULL,
+                    `exercise_name_snapshot` TEXT NOT NULL,
+                    `position` INTEGER NOT NULL,
+                    `variant_id` TEXT,
+                    `variant_name_snapshot` TEXT,
+                    `setup_notes` TEXT NOT NULL,
+                    `rest_target_seconds` INTEGER,
+                    `notes` TEXT NOT NULL,
+                    `mapping_revision_snapshot` INTEGER NOT NULL,
+                    `is_bodyweight` INTEGER NOT NULL,
+                    `is_timed` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`),
+                    FOREIGN KEY(`workout_session_id`) REFERENCES `workout_session`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_exercise_entry_workout_session_id` ON `workout_exercise_entry` (`workout_session_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_workout_exercise_entry_exercise_id` ON `workout_exercise_entry` (`exercise_id`)")
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `performed_set` (
+                    `id` TEXT NOT NULL,
+                    `workout_exercise_entry_id` TEXT NOT NULL,
+                    `set_number` INTEGER NOT NULL,
+                    `set_type` TEXT NOT NULL,
+                    `is_completed` INTEGER NOT NULL,
+                    `rpe` REAL,
+                    `rir` INTEGER,
+                    `is_failure` INTEGER NOT NULL,
+                    `rest_seconds_after` INTEGER,
+                    `notes` TEXT NOT NULL,
+                    `completed_at_epoch_millis` INTEGER,
+                    PRIMARY KEY(`id`),
+                    FOREIGN KEY(`workout_exercise_entry_id`) REFERENCES `workout_exercise_entry`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_performed_set_workout_exercise_entry_id` ON `performed_set` (`workout_exercise_entry_id`)")
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `set_segment` (
+                    `id` TEXT NOT NULL,
+                    `performed_set_id` TEXT NOT NULL,
+                    `segment_index` INTEGER NOT NULL,
+                    `load_kg` REAL,
+                    `load_kind` TEXT NOT NULL,
+                    `reps` INTEGER,
+                    `duration_seconds` INTEGER,
+                    `distance_meters` REAL,
+                    `assistance_kg` REAL,
+                    `side` TEXT NOT NULL,
+                    `notes` TEXT NOT NULL,
+                    PRIMARY KEY(`id`),
+                    FOREIGN KEY(`performed_set_id`) REFERENCES `performed_set`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_set_segment_performed_set_id` ON `set_segment` (`performed_set_id`)")
+        }
+    }
 }

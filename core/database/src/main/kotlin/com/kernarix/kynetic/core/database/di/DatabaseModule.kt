@@ -7,6 +7,7 @@ import com.kernarix.kynetic.core.database.KyneticDatabase
 import com.kernarix.kynetic.core.database.dao.AnatomyDao
 import com.kernarix.kynetic.core.database.dao.CatalogueMetadataDao
 import com.kernarix.kynetic.core.database.dao.ExerciseDao
+import com.kernarix.kynetic.core.database.dao.WorkoutDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -27,7 +28,10 @@ object DatabaseModule {
         KyneticDatabase::class.java,
         KyneticDatabase.DATABASE_NAME
     )
-        .addMigrations(DatabaseMigrations.MIGRATION_1_2)
+        .addMigrations(
+            DatabaseMigrations.MIGRATION_1_2,
+            DatabaseMigrations.MIGRATION_2_3
+        )
         .build()
 
     @Provides
@@ -41,4 +45,8 @@ object DatabaseModule {
     @Provides
     fun provideExerciseDao(database: KyneticDatabase): ExerciseDao =
         database.exerciseDao()
+
+    @Provides
+    fun provideWorkoutDao(database: KyneticDatabase): WorkoutDao =
+        database.workoutDao()
 }

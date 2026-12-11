@@ -7,6 +7,7 @@ import com.kernarix.kynetic.core.database.converter.KyneticTypeConverters
 import com.kernarix.kynetic.core.database.dao.AnatomyDao
 import com.kernarix.kynetic.core.database.dao.CatalogueMetadataDao
 import com.kernarix.kynetic.core.database.dao.ExerciseDao
+import com.kernarix.kynetic.core.database.dao.WorkoutDao
 import com.kernarix.kynetic.core.database.entity.BodyRegionEntity
 import com.kernarix.kynetic.core.database.entity.CatalogueMetadataEntity
 import com.kernarix.kynetic.core.database.entity.EquipmentEntity
@@ -22,7 +23,11 @@ import com.kernarix.kynetic.core.database.entity.MappingSourceEntity
 import com.kernarix.kynetic.core.database.entity.MovementPatternEntity
 import com.kernarix.kynetic.core.database.entity.MuscleEntity
 import com.kernarix.kynetic.core.database.entity.MuscleGroupEntity
+import com.kernarix.kynetic.core.database.entity.PerformedSetEntity
+import com.kernarix.kynetic.core.database.entity.SetSegmentEntity
 import com.kernarix.kynetic.core.database.entity.UserExerciseStateEntity
+import com.kernarix.kynetic.core.database.entity.WorkoutExerciseEntryEntity
+import com.kernarix.kynetic.core.database.entity.WorkoutSessionEntity
 
 @Database(
     entities = [
@@ -41,9 +46,13 @@ import com.kernarix.kynetic.core.database.entity.UserExerciseStateEntity
         ExerciseCategoryCrossRef::class,
         ExerciseVariantEntity::class,
         ExerciseMuscleMappingEntity::class,
-        UserExerciseStateEntity::class
+        UserExerciseStateEntity::class,
+        WorkoutSessionEntity::class,
+        WorkoutExerciseEntryEntity::class,
+        PerformedSetEntity::class,
+        SetSegmentEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(KyneticTypeConverters::class)
@@ -51,6 +60,7 @@ abstract class KyneticDatabase : RoomDatabase() {
     abstract fun catalogueMetadataDao(): CatalogueMetadataDao
     abstract fun anatomyDao(): AnatomyDao
     abstract fun exerciseDao(): ExerciseDao
+    abstract fun workoutDao(): WorkoutDao
 
     companion object {
         const val DATABASE_NAME = "kynetic.db"

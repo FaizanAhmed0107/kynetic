@@ -15,19 +15,31 @@ import com.kernarix.kynetic.core.model.ExerciseDifficulty
 import com.kernarix.kynetic.core.model.ExerciseListItem
 import com.kernarix.kynetic.core.model.ExerciseMuscleContribution
 import com.kernarix.kynetic.core.model.ExerciseMuscleMapping
+import com.kernarix.kynetic.core.model.LoadKind
 import com.kernarix.kynetic.core.model.Muscle
 import com.kernarix.kynetic.core.model.MuscleDepthLayer
 import com.kernarix.kynetic.core.model.MuscleSideMode
+import com.kernarix.kynetic.core.model.PerformedSet
 import com.kernarix.kynetic.core.model.ReviewStatus
+import com.kernarix.kynetic.core.model.SetSegment
+import com.kernarix.kynetic.core.model.SetType
 import com.kernarix.kynetic.core.model.ThemeMode
 import com.kernarix.kynetic.core.model.UnilateralMode
 import com.kernarix.kynetic.core.model.UserPreferences
+import com.kernarix.kynetic.core.model.WeightUnit
+import com.kernarix.kynetic.core.model.WorkoutExerciseEntry
+import com.kernarix.kynetic.core.model.WorkoutSession
+import com.kernarix.kynetic.core.model.WorkoutSessionStatus
+import com.kernarix.kynetic.core.model.WorkoutSessionSummary
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailScreen
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailUiState
 import com.kernarix.kynetic.feature.exercises.ExercisesScreen
 import com.kernarix.kynetic.feature.exercises.ExercisesUiState
 import com.kernarix.kynetic.feature.home.HomeScreen
 import com.kernarix.kynetic.feature.home.HomeUiState
+import com.kernarix.kynetic.feature.workout.RestTimerUiState
+import com.kernarix.kynetic.feature.workout.WorkoutScreen
+import com.kernarix.kynetic.feature.workout.WorkoutUiState
 import org.junit.Rule
 import org.junit.Test
 
@@ -43,6 +55,7 @@ class KyneticUiTest {
                 HomeScreen(
                     uiState = HomeUiState(
                         isLoading = false,
+                        todayLocalDateIso = "2026-12-11",
                         catalogueStatus = CatalogueStatus(
                             catalogueVersion = "1.0.0-pilot",
                             exerciseCount = 26,
@@ -52,14 +65,172 @@ class KyneticUiTest {
                         preferences = UserPreferences()
                     ),
                     onStartWorkoutClick = {},
-                    onBrowseExercisesClick = {}
+                    onBrowseExercisesClick = {},
+                    onOpenWorkoutClick = {}
                 )
             }
         }
 
         composeRule.onNodeWithText("Start Workout").assertIsDisplayed()
         composeRule.onNodeWithText("1.0.0-pilot").assertIsDisplayed()
-        composeRule.onNodeWithText("KG").assertIsDisplayed()
+        composeRule.onNodeWithText("0/7").assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreenDisplaysResumeAndRecentWorkouts() {
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                HomeScreen(
+                    uiState = HomeUiState(
+                        isLoading = false,
+                        todayLocalDateIso = "2026-12-11",
+                        catalogueStatus = CatalogueStatus("1.0.0-pilot", 26, 44, 1000L),
+                        preferences = UserPreferences(weightUnit = WeightUnit.KG),
+                        activeSessionSummary = WorkoutSessionSummary(
+                            id = "active-1",
+                            name = "Upper A",
+                            startedAtEpochMillis = 1000L,
+                            endedAtEpochMillis = null,
+                            localDateIso = "2026-12-11",
+                            status = WorkoutSessionStatus.IN_PROGRESS,
+                            exerciseCount = 2,
+                            completedSetCount = 4,
+                            totalSegmentCount = 5,
+                            externalVolumeKg = 2400.0
+                        ),
+                        recentSessions = listOf(
+                            WorkoutSessionSummary(
+                                id = "done-1",
+                                name = "Lower B",
+                                startedAtEpochMillis = 500L,
+                                endedAtEpochMillis = 900L,
+                                localDateIso = "2026-12-10",
+                                status = WorkoutSessionStatus.COMPLETED,
+                                exerciseCount = 4,
+                                completedSetCount = 12,
+                                totalSegmentCount = 12,
+                                externalVolumeKg = 4800.0
+                            )
+                        ),
+                        weeklyTrainingDays = 2,
+                        weeklyCompletedSets = 12
+                    ),
+                    onStartWorkoutClick = {},
+                    onBrowseExercisesClick = {},
+                    onOpenWorkoutClick = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Resume Workout").assertIsDisplayed()
+        composeRule.onNodeWithText("Upper A").assertIsDisplayed()
+        composeRule.onNodeWithText("Lower B").assertIsDisplayed()
+    }
+
+    @Test
+    fun workoutScreenDisplaysDropSetSegmentsAndNonBlockingTimer() {
+        val dropSet = PerformedSet(
+            id = "set-1",
+            workoutExerciseEntryId = "entry-1",
+            setNumber = 1,
+            setType = SetType.DROP,
+            isCompleted = true,
+            segments = listOf(
+                SetSegment(
+                    id = "seg-1",
+                    performedSetId = "set-1",
+                    segmentIndex = 0,
+                    loadKg = 100.0,
+                    loadKind = LoadKind.EXTERNAL_LOAD,
+                    reps = 8
+                ),
+                SetSegment(
+                    id = "seg-2",
+                    performedSetId = "set-1",
+                    segmentIndex = 1,
+                    loadKg = 80.0,
+                    loadKind = LoadKind.EXTERNAL_LOAD,
+                    reps = 6
+                )
+            )
+        )
+        val session = WorkoutSession(
+            id = "session-1",
+            name = "Push Day",
+            startedAtEpochMillis = 1000L,
+            endedAtEpochMillis = null,
+            localDateIso = "2026-12-11",
+            timezoneId = "UTC",
+            status = WorkoutSessionStatus.IN_PROGRESS,
+            entries = listOf(
+                WorkoutExerciseEntry(
+                    id = "entry-1",
+                    workoutSessionId = "session-1",
+                    exerciseId = "barbell_bench_press",
+                    exerciseNameSnapshot = "Barbell Bench Press",
+                    position = 0,
+                    sets = listOf(dropSet)
+                )
+            )
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                WorkoutScreen(
+                    uiState = WorkoutUiState(
+                        isLoading = false,
+                        session = session,
+                        weightUnit = WeightUnit.KG,
+                        restTimer = RestTimerUiState(
+                            isVisible = true,
+                            totalSeconds = 90,
+                            remainingSeconds = 90,
+                            isRunning = false
+                        )
+                    ),
+                    onStartWorkout = {},
+                    onUpdateSessionMetadata = { _, _ -> },
+                    onPickerQueryChange = {},
+                    onPickerMuscleGroupSelected = {},
+                    onPickerToggleFavoritesOnly = {},
+                    onPickerClearFilters = {},
+                    onAddExercise = {},
+                    onRemoveExercise = {},
+                    onMoveExercise = { _, _ -> },
+                    onSelectVariant = { _, _ -> },
+                    onUpdateEntryNotes = { _, _ -> },
+                    onAddSet = {},
+                    onDuplicateSet = {},
+                    onDeleteSet = {},
+                    onUpdateSet = { _, _, _, _, _, _, _, _ -> },
+                    onApplyPreviousSetSuggestion = { _, _ -> },
+                    onAddDropSegment = {},
+                    onUpdateSegment = { _, _, _, _, _, _, _, _ -> },
+                    onStepSegmentWeight = { _, _ -> },
+                    onRemoveSegment = {},
+                    onMoveSegment = { _, _, _ -> },
+                    onFinishWorkout = {},
+                    onAbandonWorkout = {},
+                    onOpenRestTimer = {},
+                    onToggleRestTimerPause = {},
+                    onAdjustRestTimer = {},
+                    onSelectRestPreset = {},
+                    onDismissRestTimer = {},
+                    onDismissError = {},
+                    onOpenExerciseDetail = {},
+                    onDoneEditing = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("REST TIMER").assertIsDisplayed()
+        composeRule.onNodeWithText("01:30").assertIsDisplayed()
+        composeRule.onNodeWithText("Barbell Bench Press").assertIsDisplayed()
+        composeRule.onNodeWithText("2 segments").assertIsDisplayed()
+        composeRule.onNodeWithText("SEG 1").assertIsDisplayed()
+        composeRule.onNodeWithText("SEG 2").assertIsDisplayed()
+        composeRule.onNodeWithText("Add drop segment").assertIsDisplayed()
+        composeRule.onNodeWithText("Add set").assertIsDisplayed()
     }
 
     @Test

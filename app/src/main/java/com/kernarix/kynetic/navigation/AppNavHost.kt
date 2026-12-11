@@ -30,8 +30,8 @@ import com.kernarix.kynetic.feature.exercises.ExercisesRoute
 import com.kernarix.kynetic.feature.home.HomeRoute
 import com.kernarix.kynetic.feature.placeholders.HistoryScreen
 import com.kernarix.kynetic.feature.placeholders.MusclesScreen
-import com.kernarix.kynetic.feature.placeholders.WorkoutScreen
 import com.kernarix.kynetic.feature.settings.SettingsRoute
+import com.kernarix.kynetic.feature.workout.WorkoutRoute
 
 private val TopLevelItems = listOf(
     KyneticNavItem(
@@ -83,11 +83,13 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
 
     val isSettings = currentDestination?.hasRoute<KyneticRoute.Settings>() == true
     val isExerciseDetail = currentDestination?.hasRoute<KyneticRoute.ExerciseDetail>() == true
-    val isTopLevel = !isSettings && !isExerciseDetail
+    val isWorkoutEdit = currentDestination?.hasRoute<KyneticRoute.WorkoutSessionEdit>() == true
+    val isTopLevel = !isSettings && !isExerciseDetail && !isWorkoutEdit
 
     val title = when {
         isSettings -> "Settings"
         isExerciseDetail -> "Exercise Detail"
+        isWorkoutEdit -> "Edit Workout"
         selectedTabId == "workout" -> "Workout"
         selectedTabId == "exercises" -> "Exercises"
         selectedTabId == "muscles" -> "Muscles"
@@ -151,11 +153,32 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
             composable<KyneticRoute.Home> {
                 HomeRoute(
                     onStartWorkoutClick = { navigateTopLevel(KyneticRoute.Workout) },
-                    onBrowseExercisesClick = { navigateTopLevel(KyneticRoute.Exercises) }
+                    onBrowseExercisesClick = { navigateTopLevel(KyneticRoute.Exercises) },
+                    onOpenWorkoutClick = { sessionId ->
+                        navController.navigate(KyneticRoute.WorkoutSessionEdit(sessionId)) {
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
             composable<KyneticRoute.Workout> {
-                WorkoutScreen()
+                WorkoutRoute(
+                    onOpenExerciseDetail = { exerciseId ->
+                        navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable<KyneticRoute.WorkoutSessionEdit> {
+                WorkoutRoute(
+                    onOpenExerciseDetail = { exerciseId ->
+                        navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable<KyneticRoute.Exercises> {
                 ExercisesRoute(

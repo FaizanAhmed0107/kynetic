@@ -8,11 +8,13 @@ import com.kernarix.kynetic.core.data.preferences.UserPreferencesDataStoreReposi
 import com.kernarix.kynetic.core.data.repository.AnatomyRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.CatalogueStatusRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.ExerciseRepositoryImpl
+import com.kernarix.kynetic.core.data.repository.WorkoutRepositoryImpl
 import com.kernarix.kynetic.core.domain.AnatomyRepository
 import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
 import com.kernarix.kynetic.core.domain.ExerciseRepository
 import com.kernarix.kynetic.core.domain.UserPreferencesRepository
+import com.kernarix.kynetic.core.domain.WorkoutRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -55,6 +57,12 @@ abstract class DataBindsModule {
     abstract fun bindCatalogueSeeder(
         impl: CatalogueSeederImpl
     ): CatalogueSeeder
+
+    @Binds
+    @Singleton
+    abstract fun bindWorkoutRepository(
+        impl: WorkoutRepositoryImpl
+    ): WorkoutRepository
 }
 
 @Module
