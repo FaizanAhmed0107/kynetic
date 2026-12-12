@@ -1,5 +1,7 @@
 package com.kernarix.kynetic.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
@@ -154,7 +156,11 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
         NavHost(
             navController = navController,
             startDestination = KyneticRoute.Home,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None }
         ) {
             composable<KyneticRoute.Home> {
                 HomeRoute(

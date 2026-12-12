@@ -34,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -124,6 +127,8 @@ fun MusclesScreen(
         }
         return
     }
+
+    var muscleSearchText by rememberSaveable { mutableStateOf(uiState.searchQuery) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -310,16 +315,24 @@ fun MusclesScreen(
 
         item {
             OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = onSearchQueryChange,
+                value = muscleSearchText,
+                onValueChange = { updated ->
+                    muscleSearchText = updated
+                    onSearchQueryChange(updated)
+                },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 leadingIcon = {
                     Icon(imageVector = Icons.Outlined.Search, contentDescription = null)
                 },
                 trailingIcon = {
-                    if (uiState.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { onSearchQueryChange("") }) {
+                    if (muscleSearchText.isNotEmpty()) {
+                        IconButton(
+                            onClick = {
+                                muscleSearchText = ""
+                                onSearchQueryChange("")
+                            }
+                        ) {
                             Icon(
                                 imageVector = Icons.Outlined.Clear,
                                 contentDescription = "Clear muscle search"

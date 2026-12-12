@@ -10,10 +10,13 @@ import com.kernarix.kynetic.core.model.ExerciseSearchQuery
 import com.kernarix.kynetic.core.model.ExerciseSortOrder
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -43,7 +46,7 @@ data class ExercisesUiState(
             (if (query.includeArchivedCustom) 1 else 0)
 }
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class ExercisesViewModel @Inject constructor(
     private val exerciseRepository: ExerciseRepository,
@@ -53,7 +56,20 @@ class ExercisesViewModel @Inject constructor(
     private val searchQuery = MutableStateFlow(ExerciseSearchQuery())
     private val seedError = MutableStateFlow<String?>(null)
 
-    private val queryWithExercises = searchQuery.flatMapLatest { query ->
+    private val debouncedTextFlow = searchQuery
+        .map { it.query }
+        .distinctUntilChanged()
+        .debounce { text -> if (text.isEmpty()) 0L else 120L }
+
+    private val filterOnlyFlow = searchQuery
+        .map { it.copy(query = "") }
+        .distinctUntilChanged()
+
+    private val effectiveSearchQuery = combine(debouncedTextFlow, filterOnlyFlow) { text, filters ->
+        filters.copy(query = text)
+    }.distinctUntilChanged()
+
+    private val queryWithExercises = effectiveSearchQuery.flatMapLatest { query ->
         exerciseRepository.observeExercises(query).map { items ->
             query to items
         }

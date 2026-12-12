@@ -1,16 +1,23 @@
 package com.kernarix.kynetic
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import com.kernarix.kynetic.core.designsystem.theme.KyneticTheme
 import com.kernarix.kynetic.core.model.AnalyticsDateRange
 import com.kernarix.kynetic.core.model.AnatomicalLevel
@@ -353,6 +360,45 @@ class KyneticUiTest {
 
         composeRule.onNodeWithText("Barbell Bench Press").assertIsDisplayed()
         composeRule.onNodeWithText("Mid Chest").assertIsDisplayed()
+    }
+
+    @Test
+    fun exercisesScreenSearchInputAcceptsTypingWithoutAsyncStateOverwrite() {
+        val reportedQueries = mutableListOf<String>()
+        var screenState by mutableStateOf(ExercisesUiState(isLoading = false))
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                ExercisesScreen(
+                    uiState = screenState,
+                    onQueryChange = { text -> reportedQueries += text },
+                    onMuscleGroupSelected = {},
+                    onEquipmentSelected = {},
+                    onMovementPatternSelected = {},
+                    onToggleFavoritesOnly = {},
+                    onSortOrderSelected = {},
+                    onClearFilters = { reportedQueries += "<cleared>" },
+                    onToggleFavorite = {},
+                    onRetrySeed = {},
+                    onExerciseClick = {}
+                )
+            }
+        }
+
+        val searchField = composeRule.onNode(hasSetTextAction())
+        searchField.performTextInput("b")
+        searchField.performTextInput("e")
+        searchField.performTextInput("n")
+        searchField.performTextInput("c")
+        searchField.performTextInput("h")
+
+        // Even while uiState.query.query lags behind, the field preserves typed text cleanly
+        composeRule.onNode(hasSetTextAction() and hasText("bench")).assertIsDisplayed()
+        org.junit.Assert.assertEquals("bench", reportedQueries.last())
+
+        composeRule.onNodeWithContentDescription("Clear search query").performClick()
+        composeRule.onNode(hasSetTextAction() and hasText("bench")).assertDoesNotExist()
+        org.junit.Assert.assertEquals("", reportedQueries.last())
     }
 
     @Test

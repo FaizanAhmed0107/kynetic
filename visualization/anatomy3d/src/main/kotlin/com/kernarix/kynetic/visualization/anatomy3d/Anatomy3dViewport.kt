@@ -3,6 +3,7 @@ package com.kernarix.kynetic.visualization.anatomy3d
 import android.app.ActivityManager
 import android.content.Context
 import android.view.MotionEvent
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
@@ -37,6 +40,7 @@ import io.github.sceneview.math.Rotation
 import io.github.sceneview.math.Scale
 import io.github.sceneview.math.Transform
 import io.github.sceneview.node.CylinderNode
+import io.github.sceneview.node.GeometryNode
 import io.github.sceneview.node.ModelNode
 import io.github.sceneview.node.Node
 import io.github.sceneview.node.RenderableNode
@@ -50,6 +54,8 @@ import io.github.sceneview.rememberMaterialLoader
 import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberNodes
 import io.github.sceneview.rememberOnGestureListener
+import io.github.sceneview.safeDestroyGeometry
+import io.github.sceneview.safeDestroyRenderable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -191,13 +197,19 @@ fun Anatomy3dViewport(
 
     val heatmapColors = KyneticTheme.extended.heatmap
     val selectionHighlight = MaterialTheme.colorScheme.primary
+    val viewportBackground = MaterialTheme.colorScheme.background
     val isDark = KyneticTheme.extended.isDark
 
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val materialLoader = rememberMaterialLoader(engine)
     val environmentLoader = rememberEnvironmentLoader(engine)
-    val environment = rememberEnvironment(environmentLoader = environmentLoader, isOpaque = false)
+    val environment = rememberEnvironment(environmentLoader = environmentLoader, isOpaque = true) {
+        SceneView.createEnvironment(environmentLoader = environmentLoader, isOpaque = true).apply {
+            val linearBg = viewportBackground.convert(ColorSpaces.LinearSrgb)
+            skybox?.setColor(linearBg.red, linearBg.green, linearBg.blue, 1.0f)
+        }
+    }
     val mainLightNode = rememberMainLightNode(engine) {
         intensity = 110_000.0f
     }
@@ -216,9 +228,43 @@ fun Anatomy3dViewport(
     var sceneViewRef by remember { mutableStateOf<SceneView?>(null) }
     var isLoadingModel by remember { mutableStateOf(true) }
     var indexedNodes by remember { mutableStateOf<List<IndexedMuscleNode>>(emptyList()) }
+    var managedRootNodes by remember { mutableStateOf<List<Node>>(emptyList()) }
+    var managedRenderables by remember { mutableStateOf<List<RenderableNode>>(emptyList()) }
+    var managedModelNode by remember { mutableStateOf<ModelNode?>(null) }
+    var managedMaterials by remember { mutableStateOf<List<MaterialInstance>>(emptyList()) }
 
     val currentManifest by rememberUpdatedState(manifest)
     val currentOnSelectMuscle by rememberUpdatedState(onSelectMuscle)
+
+    // Dispose all child renderables and materials BEFORE rememberMaterialLoader / rememberEngine dispose
+    DisposableEffect(engine, materialLoader) {
+        onDispose {
+            sceneViewRef?.let { sv ->
+                sv.visibility = View.GONE
+                runCatching { sv.childNodes = emptyList() }
+            }
+            childNodes.clear()
+            disposeAnatomySceneResources(
+                engine = engine,
+                materialLoader = materialLoader,
+                rootNodes = managedRootNodes,
+                renderables = managedRenderables,
+                modelNode = managedModelNode,
+                materials = managedMaterials
+            )
+            indexedNodes = emptyList()
+            managedRootNodes = emptyList()
+            managedRenderables = emptyList()
+            managedModelNode = null
+            managedMaterials = emptyList()
+            sceneViewRef = null
+        }
+    }
+
+    LaunchedEffect(viewportBackground, environment) {
+        val linearBg = viewportBackground.convert(ColorSpaces.LinearSrgb)
+        environment.skybox?.setColor(linearBg.red, linearBg.green, linearBg.blue, 1.0f)
+    }
 
     // Load sculpted GLB lazily if present; otherwise construct procedural 3D anatomy matching manifest
     LaunchedEffect(manifest) {
@@ -235,8 +281,29 @@ fun Anatomy3dViewport(
             null
         }
 
+        sceneViewRef?.let { sv ->
+            runCatching { sv.childNodes = emptyList() }
+        }
+        childNodes.clear()
+        disposeAnatomySceneResources(
+            engine = engine,
+            materialLoader = materialLoader,
+            rootNodes = managedRootNodes,
+            renderables = managedRenderables,
+            modelNode = managedModelNode,
+            materials = managedMaterials
+        )
+        indexedNodes = emptyList()
+        managedRootNodes = emptyList()
+        managedRenderables = emptyList()
+        managedModelNode = null
+        managedMaterials = emptyList()
+
         val builtNodes = mutableListOf<IndexedMuscleNode>()
         val rootChildren = mutableListOf<Node>()
+        val createdRenderables = mutableListOf<RenderableNode>()
+        val createdMaterials = mutableListOf<MaterialInstance>()
+        var createdModelNode: ModelNode? = null
         val availableNames = linkedSetOf<String>()
 
         if (loadedGlbInstance != null) {
@@ -246,6 +313,7 @@ fun Anatomy3dViewport(
                 scaleToUnits = 1.68f,
                 centerOrigin = Position(0f, 0f, 0f)
             )
+            createdModelNode = modelNode
             modelNode.renderableNodes.forEach { renderable ->
                 val nodeName = renderable.name
                 if (nodeName != null) {
@@ -262,6 +330,8 @@ fun Anatomy3dViewport(
                             metallic = 0.05f,
                             roughness = 0.55f
                         )
+                        createdMaterials += opaque
+                        createdMaterials += transparent
                         renderable.setMaterialInstances(opaque)
                         renderable.isTouchable = true
                         builtNodes += IndexedMuscleNode(
@@ -284,12 +354,17 @@ fun Anatomy3dViewport(
                 mannequinColor = if (isDark) Color(0xFF1A1E24) else Color(0xFFB8C0CC)
             )
             rootChildren += proceduralResult.rootNodes
+            createdRenderables += proceduralResult.allRenderables
+            createdMaterials += proceduralResult.allMaterials
             builtNodes += proceduralResult.indexedNodes
             availableNames += proceduralResult.indexedNodes.map { it.manifestNode.nodeId }
             onRenderSourceChanged(AnatomyRenderSource.PROCEDURAL_3D)
         }
 
-        childNodes.clear()
+        managedRootNodes = rootChildren
+        managedRenderables = createdRenderables
+        managedModelNode = createdModelNode
+        managedMaterials = createdMaterials
         childNodes.addAll(rootChildren)
         indexedNodes = builtNodes
         onBindingReport(
@@ -370,7 +445,7 @@ fun Anatomy3dViewport(
             modelLoader = modelLoader,
             materialLoader = materialLoader,
             environmentLoader = environmentLoader,
-            isOpaque = false,
+            isOpaque = true,
             environment = environment,
             mainLightNode = mainLightNode,
             cameraNode = cameraNode,
@@ -424,8 +499,40 @@ private fun resolveMuscleIdFromNodeHierarchy(
 
 private data class ProceduralBuildOutput(
     val rootNodes: List<Node>,
-    val indexedNodes: List<IndexedMuscleNode>
+    val allRenderables: List<RenderableNode>,
+    val indexedNodes: List<IndexedMuscleNode>,
+    val allMaterials: List<MaterialInstance>
 )
+
+private fun disposeAnatomySceneResources(
+    engine: Engine,
+    materialLoader: MaterialLoader,
+    rootNodes: List<Node>,
+    renderables: List<RenderableNode>,
+    modelNode: ModelNode?,
+    materials: List<MaterialInstance>
+) {
+    val modelRenderables = modelNode?.renderableNodes.orEmpty()
+    (renderables + modelRenderables).distinct().forEach { renderable ->
+        runCatching { renderable.parent = null }
+        engine.safeDestroyRenderable(renderable.entity)
+        if (renderable is GeometryNode) {
+            engine.safeDestroyGeometry(renderable.geometry)
+        }
+        runCatching { renderable.destroy() }
+    }
+    modelNode?.let { node ->
+        runCatching { node.parent = null }
+        runCatching { node.destroy() }
+    }
+    rootNodes.forEach { root ->
+        runCatching { root.parent = null }
+        runCatching { root.destroy() }
+    }
+    materials.distinct().forEach { instance ->
+        runCatching { materialLoader.destroyMaterialInstance(instance) }
+    }
+}
 
 private fun buildProceduralAnatomyScene(
     engine: Engine,
@@ -439,12 +546,15 @@ private fun buildProceduralAnatomyScene(
         isTouchable = false
     }
     val indexed = mutableListOf<IndexedMuscleNode>()
+    val allRenderables = mutableListOf<RenderableNode>()
+    val allMaterials = mutableListOf<MaterialInstance>()
 
     val mannequinMaterial = materialLoader.createColorInstance(
         color = mannequinColor,
         metallic = 0.0f,
         roughness = 0.8f
     )
+    allMaterials += mannequinMaterial
 
     ProceduralAnatomySpec.mannequinCoreParts.forEach { part ->
         val partNode: RenderableNode = when (part.shape) {
@@ -473,6 +583,7 @@ private fun buildProceduralAnatomyScene(
             parent = rootNode
         }
         partNode.isShadowCaster = false
+        allRenderables += partNode
     }
 
     manifest.nodes.forEach { manifestNode ->
@@ -487,6 +598,8 @@ private fun buildProceduralAnatomyScene(
             metallic = 0.05f,
             roughness = 0.45f
         )
+        allMaterials += opaque
+        allMaterials += transparent
 
         val muscleNode: RenderableNode = when (spec.shape) {
             ProceduralShapeKind.ELLIPSOID -> SphereNode(
@@ -512,6 +625,7 @@ private fun buildProceduralAnatomyScene(
             isHittable = true
             parent = rootNode
         }
+        allRenderables += muscleNode
 
         indexed += IndexedMuscleNode(
             manifestNode = manifestNode,
@@ -523,6 +637,8 @@ private fun buildProceduralAnatomyScene(
 
     return ProceduralBuildOutput(
         rootNodes = listOf(rootNode),
-        indexedNodes = indexed
+        allRenderables = allRenderables,
+        indexedNodes = indexed,
+        allMaterials = allMaterials
     )
 }

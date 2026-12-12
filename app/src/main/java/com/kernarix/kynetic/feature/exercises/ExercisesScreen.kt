@@ -97,6 +97,11 @@ fun ExercisesScreen(
     onTagSelected: (String?) -> Unit = {}
 ) {
     var filtersExpanded by rememberSaveable { mutableStateOf(false) }
+    var searchText by rememberSaveable { mutableStateOf(uiState.query.query) }
+    val clearAllFilters = {
+        searchText = ""
+        onClearFilters()
+    }
 
     Column(
         modifier = modifier
@@ -105,8 +110,11 @@ fun ExercisesScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         OutlinedTextField(
-            value = uiState.query.query,
-            onValueChange = onQueryChange,
+            value = searchText,
+            onValueChange = { updated ->
+                searchText = updated
+                onQueryChange(updated)
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             placeholder = { Text("Search name, alias, tag, muscle, equipment...") },
@@ -117,8 +125,13 @@ fun ExercisesScreen(
                 )
             },
             trailingIcon = {
-                if (uiState.query.query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
+                if (searchText.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            searchText = ""
+                            onQueryChange("")
+                        }
+                    ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = "Clear search query"
@@ -194,9 +207,9 @@ fun ExercisesScreen(
                     label = { Text("Recently used") }
                 )
             }
-            if (uiState.activeFilterCount > 0 || uiState.query.query.isNotEmpty()) {
+            if (uiState.activeFilterCount > 0 || searchText.isNotEmpty()) {
                 item {
-                    TextButton(onClick = onClearFilters) {
+                    TextButton(onClick = clearAllFilters) {
                         Text("Clear")
                     }
                 }
@@ -353,7 +366,7 @@ fun ExercisesScreen(
                     title = "No matching exercises",
                     description = "Try clearing one or more filters or creating a custom exercise.",
                     actionLabel = "Clear filters",
-                    onActionClick = onClearFilters
+                    onActionClick = clearAllFilters
                 )
             } else {
                 LazyColumn(

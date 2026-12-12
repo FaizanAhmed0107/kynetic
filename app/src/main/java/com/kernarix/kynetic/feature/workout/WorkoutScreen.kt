@@ -1001,6 +1001,12 @@ private fun ExercisePickerSheetContent(
     onClearFilters: () -> Unit,
     onSelectExercise: (String) -> Unit
 ) {
+    var pickerSearchText by rememberSaveable { mutableStateOf(uiState.pickerQuery.query) }
+    val clearPickerFilters = {
+        pickerSearchText = ""
+        onClearFilters()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1010,12 +1016,12 @@ private fun ExercisePickerSheetContent(
     ) {
         SectionHeader(
             title = "Add exercise (${uiState.pickerExercises.size})",
-            trailing = if (uiState.pickerQuery.query.isNotEmpty() ||
+            trailing = if (pickerSearchText.isNotEmpty() ||
                 uiState.pickerQuery.muscleGroupId != null ||
                 uiState.pickerQuery.favoritesOnly
             ) {
                 {
-                    TextButton(onClick = onClearFilters) {
+                    TextButton(onClick = clearPickerFilters) {
                         Text("Clear")
                     }
                 }
@@ -1025,8 +1031,11 @@ private fun ExercisePickerSheetContent(
         )
 
         OutlinedTextField(
-            value = uiState.pickerQuery.query,
-            onValueChange = onQueryChange,
+            value = pickerSearchText,
+            onValueChange = { updated ->
+                pickerSearchText = updated
+                onQueryChange(updated)
+            },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             placeholder = { Text("Search name, muscle, or equipment...") },
@@ -1034,8 +1043,13 @@ private fun ExercisePickerSheetContent(
                 Icon(imageVector = Icons.Outlined.Search, contentDescription = null)
             },
             trailingIcon = {
-                if (uiState.pickerQuery.query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChange("") }) {
+                if (pickerSearchText.isNotEmpty()) {
+                    IconButton(
+                        onClick = {
+                            pickerSearchText = ""
+                            onQueryChange("")
+                        }
+                    ) {
                         Icon(imageVector = Icons.Outlined.Close, contentDescription = "Clear search")
                     }
                 }
@@ -1074,7 +1088,7 @@ private fun ExercisePickerSheetContent(
                 title = "No matching exercises",
                 description = "Adjust search text or clear active filters.",
                 actionLabel = "Clear filters",
-                onActionClick = onClearFilters
+                onActionClick = clearPickerFilters
             )
         } else {
             LazyColumn(

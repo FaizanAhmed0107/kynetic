@@ -27,6 +27,7 @@ import com.kernarix.kynetic.core.model.WorkoutSessionSummary
 import com.kernarix.kynetic.navigation.KyneticRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -65,7 +67,7 @@ data class WorkoutUiState(
     val errorMessage: String? = null
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class WorkoutViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -116,8 +118,20 @@ class WorkoutViewModel @Inject constructor(
             }
         }
 
+    private val effectivePickerQueryFlow = combine(
+        pickerQueryState
+            .map { it.query }
+            .distinctUntilChanged()
+            .debounce { text -> if (text.isEmpty()) 0L else 120L },
+        pickerQueryState
+            .map { it.copy(query = "") }
+            .distinctUntilChanged()
+    ) { text, filters ->
+        filters.copy(query = text)
+    }.distinctUntilChanged()
+
     private val pickerStateFlow = combine(
-        pickerQueryState.flatMapLatest { query ->
+        effectivePickerQueryFlow.flatMapLatest { query ->
             exerciseRepository.observeExercises(query).map { items -> query to items }
         },
         exerciseRepository.observeFilterOptions()
