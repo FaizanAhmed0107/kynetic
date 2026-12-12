@@ -1,9 +1,16 @@
 package com.kernarix.kynetic
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import com.kernarix.kynetic.core.designsystem.theme.KyneticTheme
 import com.kernarix.kynetic.core.model.AnalyticsDateRange
 import com.kernarix.kynetic.core.model.AnatomicalLevel
@@ -303,12 +310,12 @@ class KyneticUiTest {
 
         composeRule.onNodeWithText("REST TIMER").assertIsDisplayed()
         composeRule.onNodeWithText("01:30").assertIsDisplayed()
-        composeRule.onNodeWithText("Barbell Bench Press").assertIsDisplayed()
-        composeRule.onNodeWithText("2 segments").assertIsDisplayed()
-        composeRule.onNodeWithText("SEG 1").assertIsDisplayed()
-        composeRule.onNodeWithText("SEG 2").assertIsDisplayed()
-        composeRule.onNodeWithText("Add drop segment").assertIsDisplayed()
-        composeRule.onNodeWithText("Add set").assertIsDisplayed()
+        composeRule.onNodeWithText("Barbell Bench Press").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("2 segments").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("SEG 1").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("SEG 2").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Add drop segment").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Add set").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -443,9 +450,9 @@ class KyneticUiTest {
         }
 
         composeRule.onNodeWithText("Barbell Bench Press").assertIsDisplayed()
-        composeRule.onNodeWithText("PRIME MOVERS").assertIsDisplayed()
-        composeRule.onNodeWithText("STABILIZERS").assertIsDisplayed()
-        composeRule.onNodeWithText("Not separately visualized in 3D").assertIsDisplayed()
+        composeRule.onNodeWithText("PRIME MOVERS").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("STABILIZERS").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Not separately visualized in 3D").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -605,7 +612,8 @@ class KyneticUiTest {
         }
 
         composeRule.onNodeWithText("Mid Chest").assertIsDisplayed()
-        composeRule.onNodeWithText("Very high").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Very high").assertCountEquals(2)
+        composeRule.onAllNodesWithText("Very high").onFirst().assertIsDisplayed()
     }
 
     @Test
@@ -669,6 +677,8 @@ class KyneticUiTest {
         composeRule.onNodeWithText("ESTIMATED TRAINING EXPOSURE SCALE").assertIsDisplayed()
         composeRule.onNodeWithTag("anatomy_2d_front").assertIsDisplayed()
         composeRule.onNodeWithTag("anatomy_2d_back").assertIsDisplayed()
+        composeRule.onAllNodes(hasScrollToNodeAction()).onFirst()
+            .performScrollToNode(hasText("Mid/lower chest"))
         composeRule.onNodeWithText("Mid/lower chest").assertIsDisplayed()
     }
 
@@ -903,9 +913,9 @@ class KyneticUiTest {
         composeRule.onNodeWithText(
             "Non-destructive built-in override: bundled catalogue assets stay untouched and your overrides & custom mappings are preserved across updates and backups."
         ).assertIsDisplayed()
-        composeRule.onNodeWithText("Muscle contribution mappings (1)").assertIsDisplayed()
-        composeRule.onNodeWithText("Mid Chest").assertIsDisplayed()
-        composeRule.onNodeWithText("Save override").assertIsDisplayed()
+        composeRule.onNodeWithText("MUSCLE CONTRIBUTION MAPPINGS (1)").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Mid Chest").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Save override").performScrollTo().assertIsDisplayed()
     }
 
     private fun sampleMuscleItem(

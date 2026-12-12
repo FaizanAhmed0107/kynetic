@@ -438,8 +438,16 @@ fun SettingsScreen(
                 modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                val appContext = LocalContext.current
+                val appVersionName = remember(appContext) {
+                    runCatching {
+                        appContext.packageManager
+                            .getPackageInfo(appContext.packageName, 0)
+                            .versionName
+                    }.getOrNull().orEmpty().ifBlank { "1.0.1" }
+                }
                 Text(
-                    text = "Kynetic v1.0.0 · Backup schema v${BackupFormatSpec.CURRENT_SCHEMA_VERSION} (${BackupFormatSpec.FORMAT_IDENTIFIER})",
+                    text = "Kynetic v$appVersionName · Backup schema v${BackupFormatSpec.CURRENT_SCHEMA_VERSION} (${BackupFormatSpec.FORMAT_IDENTIFIER})",
                     style = KyneticNumericTextStyles.metricSmall
                 )
                 uiState.catalogueStatus?.let { status ->
