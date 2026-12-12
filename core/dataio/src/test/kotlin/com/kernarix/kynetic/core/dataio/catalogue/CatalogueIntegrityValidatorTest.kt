@@ -37,16 +37,16 @@ class CatalogueIntegrityValidatorTest {
     }
 
     @Test
-    fun pilotCatalogueAssetsPassIntegrityAndMeshValidation() {
+    fun reviewedCatalogueAssetsPassIntegrityAndMeshValidation() {
         val bundle = loadRealBundle()
         val result = CatalogueIntegrityValidator.validate(bundle)
 
         assertTrue(
-            "Expected pilot catalogue to pass validation, but found errors:\n${result.errors.joinToString("\n")}",
+            "Expected reviewed catalogue to pass validation, but found errors:\n${result.errors.joinToString("\n")}",
             result.isValid
         )
-        assertEquals("1.0.0-pilot", bundle.manifest.catalogueVersion)
-        assertEquals(26, bundle.exercises.size)
+        assertEquals("1.0.0", bundle.manifest.catalogueVersion)
+        assertEquals(65, bundle.exercises.size)
         assertEquals(44, bundle.muscles.size)
         assertEquals(80, bundle.anatomy3dManifest.nodes.size)
     }

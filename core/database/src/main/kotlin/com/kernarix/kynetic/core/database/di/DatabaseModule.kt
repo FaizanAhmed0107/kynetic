@@ -6,6 +6,7 @@ import com.kernarix.kynetic.core.database.DatabaseMigrations
 import com.kernarix.kynetic.core.database.KyneticDatabase
 import com.kernarix.kynetic.core.database.dao.AnatomyDao
 import com.kernarix.kynetic.core.database.dao.CatalogueMetadataDao
+import com.kernarix.kynetic.core.database.dao.CustomCatalogueDao
 import com.kernarix.kynetic.core.database.dao.ExerciseDao
 import com.kernarix.kynetic.core.database.dao.WorkoutDao
 import dagger.Module
@@ -30,7 +31,8 @@ object DatabaseModule {
     )
         .addMigrations(
             DatabaseMigrations.MIGRATION_1_2,
-            DatabaseMigrations.MIGRATION_2_3
+            DatabaseMigrations.MIGRATION_2_3,
+            DatabaseMigrations.MIGRATION_3_4
         )
         .build()
 
@@ -49,4 +51,8 @@ object DatabaseModule {
     @Provides
     fun provideWorkoutDao(database: KyneticDatabase): WorkoutDao =
         database.workoutDao()
+
+    @Provides
+    fun provideCustomCatalogueDao(database: KyneticDatabase): CustomCatalogueDao =
+        database.customCatalogueDao()
 }

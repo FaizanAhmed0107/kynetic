@@ -87,7 +87,9 @@ data class Exercise(
     val isCustom: Boolean,
     val source: String,
     val revision: Int,
-    val isArchived: Boolean
+    val isArchived: Boolean,
+    val hasOverride: Boolean = false,
+    val userTags: List<String> = emptyList()
 )
 
 data class ExerciseListItem(
@@ -116,7 +118,10 @@ data class ExerciseDetail(
     val variantContributions: Map<String, List<ExerciseMuscleContribution>>,
     val sourcesById: Map<String, MappingSource>,
     val isFavorite: Boolean,
-    val userNotes: String
+    val userNotes: String,
+    val override: UserExerciseOverride? = null,
+    val hasCustomMappings: Boolean = false,
+    val userTags: List<String> = emptyList()
 )
 
 enum class ExerciseSortOrder {
@@ -133,6 +138,9 @@ data class ExerciseSearchQuery(
     val categoryId: String? = null,
     val difficulty: ExerciseDifficulty? = null,
     val favoritesOnly: Boolean = false,
+    val customOnly: Boolean = false,
+    val includeArchivedCustom: Boolean = false,
+    val tag: String? = null,
     val sortOrder: ExerciseSortOrder = ExerciseSortOrder.ALPHABETICAL
 )
 
@@ -140,5 +148,6 @@ data class ExerciseFilterOptions(
     val muscleGroups: List<MuscleGroup> = emptyList(),
     val equipment: List<Equipment> = emptyList(),
     val movementPatterns: List<MovementPattern> = emptyList(),
-    val categories: List<ExerciseCategory> = emptyList()
+    val categories: List<ExerciseCategory> = emptyList(),
+    val userTags: List<String> = emptyList()
 )

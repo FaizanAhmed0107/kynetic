@@ -19,6 +19,13 @@ sealed interface KyneticRoute {
     data class ExerciseDetail(val exerciseId: String) : KyneticRoute
 
     @Serializable
+    data class CustomExerciseEditor(
+        val exerciseId: String? = null,
+        val duplicateFromId: String? = null,
+        val isOverrideMode: Boolean = false
+    ) : KyneticRoute
+
+    @Serializable
     data object Muscles : KyneticRoute
 
     @Serializable

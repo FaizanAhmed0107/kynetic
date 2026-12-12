@@ -25,12 +25,13 @@ import androidx.navigation.compose.rememberNavController
 import com.kernarix.kynetic.core.designsystem.component.KyneticBottomBar
 import com.kernarix.kynetic.core.designsystem.component.KyneticNavItem
 import com.kernarix.kynetic.core.designsystem.component.KyneticTopBar
+import com.kernarix.kynetic.feature.customexercise.CustomExerciseEditorRoute
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailRoute
 import com.kernarix.kynetic.feature.exercises.ExercisesRoute
 import com.kernarix.kynetic.feature.history.HistoryRoute
 import com.kernarix.kynetic.feature.history.HistorySessionDetailRoute
 import com.kernarix.kynetic.feature.home.HomeRoute
-import com.kernarix.kynetic.feature.placeholders.MusclesScreen
+import com.kernarix.kynetic.feature.muscles.MusclesRoute
 import com.kernarix.kynetic.feature.settings.SettingsRoute
 import com.kernarix.kynetic.feature.workout.WorkoutRoute
 
@@ -84,13 +85,15 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
 
     val isSettings = currentDestination?.hasRoute<KyneticRoute.Settings>() == true
     val isExerciseDetail = currentDestination?.hasRoute<KyneticRoute.ExerciseDetail>() == true
+    val isCustomEditor = currentDestination?.hasRoute<KyneticRoute.CustomExerciseEditor>() == true
     val isWorkoutEdit = currentDestination?.hasRoute<KyneticRoute.WorkoutSessionEdit>() == true
     val isHistoryDetail = currentDestination?.hasRoute<KyneticRoute.HistorySessionDetail>() == true
-    val isTopLevel = !isSettings && !isExerciseDetail && !isWorkoutEdit && !isHistoryDetail
+    val isTopLevel = !isSettings && !isExerciseDetail && !isCustomEditor && !isWorkoutEdit && !isHistoryDetail
 
     val title = when {
         isSettings -> "Settings"
         isExerciseDetail -> "Exercise Detail"
+        isCustomEditor -> "Exercise Editor"
         isWorkoutEdit -> "Edit Workout"
         isHistoryDetail -> "Workout Summary"
         selectedTabId == "workout" -> "Workout"
@@ -161,6 +164,11 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
                         navController.navigate(KyneticRoute.WorkoutSessionEdit(sessionId)) {
                             launchSingleTop = true
                         }
+                    },
+                    onOpenBackupSettingsClick = {
+                        navController.navigate(KyneticRoute.Settings) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -189,14 +197,60 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
                         navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
                             launchSingleTop = true
                         }
+                    },
+                    onCreateExerciseClick = {
+                        navController.navigate(KyneticRoute.CustomExerciseEditor()) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
             composable<KyneticRoute.ExerciseDetail> {
-                ExerciseDetailRoute()
+                ExerciseDetailRoute(
+                    onEditExercise = { exerciseId, isOverrideMode ->
+                        navController.navigate(
+                            KyneticRoute.CustomExerciseEditor(
+                                exerciseId = exerciseId,
+                                isOverrideMode = isOverrideMode
+                            )
+                        ) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onDuplicateExercise = { sourceExerciseId ->
+                        navController.navigate(
+                            KyneticRoute.CustomExerciseEditor(
+                                duplicateFromId = sourceExerciseId
+                            )
+                        ) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+            composable<KyneticRoute.CustomExerciseEditor> {
+                CustomExerciseEditorRoute(
+                    onSaved = { savedId ->
+                        navController.popBackStack()
+                        if (savedId.isNotBlank()) {
+                            navController.navigate(KyneticRoute.ExerciseDetail(savedId)) {
+                                launchSingleTop = true
+                            }
+                        }
+                    },
+                    onCancel = {
+                        navController.popBackStack()
+                    }
+                )
             }
             composable<KyneticRoute.Muscles> {
-                MusclesScreen()
+                MusclesRoute(
+                    onOpenExerciseDetail = { exerciseId ->
+                        navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
             }
             composable<KyneticRoute.History> {
                 HistoryRoute(

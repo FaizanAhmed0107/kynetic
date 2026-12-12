@@ -780,5 +780,1077 @@
     "source": "src_kynetic_kinesiology_review_01",
     "revision": 1,
     "variants": []
+  },
+  {
+    "id": "dumbbell_bench_press",
+    "slug": "dumbbell-bench-press",
+    "name": "Dumbbell Bench Press",
+    "aliases": ["Flat DB Bench", "DB Chest Press"],
+    "description": "Independent-arm horizontal dumbbell press allowing natural scapular and humeral arc on a flat bench.",
+    "instructions": [
+      "Sit on a flat bench with dumbbells on thighs, then lie back while kicking weights smoothly to shoulder level.",
+      "Lower dumbbells with elbows roughly 45 degrees from the torso until a comfortable chest stretch is reached.",
+      "Press upward in a controlled arc without clanging the dumbbells together."
+    ],
+    "formMistakes": [
+      "Flaring elbows straight out to 90 degrees.",
+      "Dropping weights asymmetrically or bouncing out of the bottom."
+    ],
+    "safetyNotes": [
+      "Use a controlled kick-up and bring knees up when setting heavy dumbbells down."
+    ],
+    "equipmentIds": ["dumbbell", "bench"],
+    "movementPatternIds": ["horizontal_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "incline_barbell_bench_press",
+    "slug": "incline-barbell-bench-press",
+    "name": "Incline Barbell Bench Press",
+    "aliases": ["Incline Bench Press", "Upper Chest Barbell Press"],
+    "description": "Incline barbell press emphasizing the clavicular pectorals and anterior deltoids.",
+    "instructions": [
+      "Set a rack bench to 25–35 degrees with eyes aligned under the bar.",
+      "Grip slightly wider than shoulder width, unrack, and lower under control to the upper sternum/clavicle region.",
+      "Press back to lockout while maintaining upper-back tightness on the bench."
+    ],
+    "formMistakes": [
+      "Touching the bar too low near the lower ribs or allowing hips to slide forward."
+    ],
+    "safetyNotes": [
+      "Adjust rack hooks and safety stops to fit the incline height before loading."
+    ],
+    "equipmentIds": ["barbell", "bench"],
+    "movementPatternIds": ["horizontal_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "smith_incline_press",
+    "slug": "smith-incline-press",
+    "name": "Smith Machine Incline Press",
+    "aliases": ["Smith Incline Bench", "Guided Incline Chest Press"],
+    "description": "Fixed-path incline press providing high stability for clavicular pectoral and anterior deltoid hypertrophy.",
+    "instructions": [
+      "Position an incline bench centered under the Smith bar so the bar path descends to the upper chest.",
+      "Unlatch the bar, lower smoothly with elbows slightly tucked, and press to full extension."
+    ],
+    "formMistakes": [
+      "Placing the bench too far forward or backward relative to the vertical rail path."
+    ],
+    "safetyNotes": [
+      "Set the mechanical safety stops just below chest touch height."
+    ],
+    "equipmentIds": ["smith_machine", "bench"],
+    "movementPatternIds": ["horizontal_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "decline_barbell_bench_press",
+    "slug": "decline-barbell-bench-press",
+    "name": "Decline Barbell Bench Press",
+    "aliases": ["Decline Bench Press"],
+    "description": "Decline barbell press targeting the sternocostal chest with reduced shoulder flexion angle.",
+    "instructions": [
+      "Secure legs under the decline bench pads and grip slightly wider than shoulder width.",
+      "Lower bar smoothly to the lower chest line and press back to lockout."
+    ],
+    "formMistakes": [
+      "Unracking without a spotter or touching too high near the neck."
+    ],
+    "safetyNotes": [
+      "Use a spotter or safety catches because the rack lift-off angle is behind the head."
+    ],
+    "equipmentIds": ["barbell", "bench"],
+    "movementPatternIds": ["horizontal_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "machine_chest_press",
+    "slug": "machine-chest-press",
+    "name": "Machine Chest Press",
+    "aliases": ["Seated Chest Press", "Plate-Loaded Chest Press"],
+    "description": "Guided seated pressing machine offering consistent resistance and high stability for pectoral work.",
+    "instructions": [
+      "Adjust seat height so handles align roughly with mid-chest and plant feet firmly.",
+      "Retract shoulder blades against the pad, press handles forward without locking shoulders forward, and return slowly."
+    ],
+    "formMistakes": [
+      "Setting the seat too low so shoulders shrug upward during pressing."
+    ],
+    "safetyNotes": [
+      "Use foot-assist lever if provided when starting heavy sets."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["horizontal_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "pec_deck_fly",
+    "slug": "pec-deck-fly",
+    "name": "Pec Deck Machine Fly",
+    "aliases": ["Machine Chest Fly", "Seated Butterfly Fly"],
+    "description": "Guided horizontal adduction isolation movement minimizing triceps involvement.",
+    "instructions": [
+      "Adjust seat height so handles sit at mid-chest level and set arm range comfortably.",
+      "Bring handles together in front of the sternum with soft elbows, pause briefly, and control the stretch back."
+    ],
+    "formMistakes": [
+      "Setting arms too far behind the torso, overstretching the anterior shoulder."
+    ],
+    "safetyNotes": [
+      "Keep range stops within comfortable passive shoulder mobility."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["horizontal_push"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "seated_dumbbell_shoulder_press",
+    "slug": "seated-dumbbell-shoulder-press",
+    "name": "Seated Dumbbell Shoulder Press",
+    "aliases": ["Seated DB Overhead Press", "Dumbbell Military Press"],
+    "description": "Seated vertical press emphasizing anterior and lateral deltoids alongside triceps and upper traps.",
+    "instructions": [
+      "Set bench back upright or one notch back (75–85 degrees) with feet planted.",
+      "Press dumbbells upward in the scapular plane (elbows slightly forward of torso) without arching the lower back.",
+      "Lower under control until dumbbells reach ear/shoulder level."
+    ],
+    "formMistakes": [
+      "Hyperextending the lumbar spine or flaring elbows completely flat."
+    ],
+    "safetyNotes": [
+      "Avoid banging dumbbells together overhead and control the descent."
+    ],
+    "equipmentIds": ["dumbbell", "bench"],
+    "movementPatternIds": ["vertical_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "arnold_press",
+    "slug": "arnold-press",
+    "name": "Arnold Press",
+    "aliases": ["Rotating Dumbbell Press"],
+    "description": "Dumbbell vertical press moving from supinated front-rack rotation into an overhead press.",
+    "instructions": [
+      "Start with dumbbells held in front of the shoulders, palms facing the chest.",
+      "Rotate palms outward as you press overhead to lockout, then reverse smoothly on the way down."
+    ],
+    "formMistakes": [
+      "Rushing the rotation or using excessive lumbar lean."
+    ],
+    "safetyNotes": [
+      "Use moderate loads and smooth shoulder rotation."
+    ],
+    "equipmentIds": ["dumbbell", "bench"],
+    "movementPatternIds": ["vertical_push"],
+    "categoryIds": ["compound"],
+    "difficulty": "intermediate",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_emg_literature_02",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "cable_lateral_raise",
+    "slug": "cable-lateral-raise",
+    "name": "Cable Lateral Raise",
+    "aliases": ["Single-Arm Cable Lateral Raise"],
+    "description": "Constant-tension shoulder abduction isolation targeting the lateral deltoid.",
+    "instructions": [
+      "Set a single pulley near wrist height (or slightly higher for mid-range tension) and stand sideways.",
+      "Sweep the arm outward in the scapular plane to shoulder height with a soft elbow.",
+      "Lower slowly back across the front or side of the hip."
+    ],
+    "formMistakes": [
+      "Swinging the torso or elevating the shoulder toward the ear."
+    ],
+    "safetyNotes": [
+      "Keep load light enough for controlled eccentric lowering."
+    ],
+    "equipmentIds": ["cable"],
+    "movementPatternIds": ["vertical_push"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "unilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "machine_lateral_raise",
+    "slug": "machine-lateral-raise",
+    "name": "Machine Lateral Raise",
+    "aliases": ["Seated Lateral Raise Machine"],
+    "description": "Guided shoulder abduction machine isolating the lateral deltoid with consistent resistance.",
+    "instructions": [
+      "Adjust seat so shoulder joints align with the machine's pivot axis.",
+      "Drive elbows outward against the pads up to shoulder level and lower under control."
+    ],
+    "formMistakes": [
+      "Shrugging traps excessively or leaning forward off the seat pad."
+    ],
+    "safetyNotes": [
+      "Align joint axis properly to avoid shoulder impingement."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["vertical_push"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "rear_delt_cable_fly",
+    "slug": "rear-delt-cable-fly",
+    "name": "Reverse Cable Fly",
+    "aliases": ["Cable Rear Delt Fly", "Cross-Cable Reverse Fly"],
+    "description": "Horizontal abduction cable isolation emphasizing the posterior deltoid, mid-traps, and rhomboids.",
+    "instructions": [
+      "Cross-grab opposite high-to-shoulder pulleys without attachments or with single handles.",
+      "Sweep arms backward and slightly downward in a wide arc until aligned with the torso.",
+      "Return smoothly without letting the weight stack slam."
+    ],
+    "formMistakes": [
+      "Bending elbows into a row or hyperextending the lower back."
+    ],
+    "safetyNotes": [
+      "Use moderate load to maintain posterior-delt focus rather than momentum."
+    ],
+    "equipmentIds": ["cable"],
+    "movementPatternIds": ["horizontal_pull"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "dumbbell_front_raise",
+    "slug": "dumbbell-front-raise",
+    "name": "Dumbbell Front Raise",
+    "aliases": ["Front Dumbbell Raise"],
+    "description": "Shoulder flexion isolation targeting the anterior deltoid and clavicular chest fibers.",
+    "instructions": [
+      "Stand tall with dumbbells in front of thighs and trunk braced.",
+      "Raise arms forward with soft elbows up to shoulder height, then lower under control."
+    ],
+    "formMistakes": [
+      "Leaning backward and swinging hips to initiate the lift."
+    ],
+    "safetyNotes": [
+      "Avoid raising far above shoulder height with internal rotation."
+    ],
+    "equipmentIds": ["dumbbell"],
+    "movementPatternIds": ["vertical_push"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "chest_supported_tbar_row",
+    "slug": "chest-supported-tbar-row",
+    "name": "Chest-Supported Row",
+    "aliases": ["Chest-Supported Machine Row", "Incline Chest-Supported Row"],
+    "description": "Horizontal pull supported against a torso pad, minimizing lower-back fatigue while loading mid-back and lats.",
+    "instructions": [
+      "Adjust chest pad so ribcage rests comfortably while arms reach full protraction.",
+      "Pull handles toward the lower ribs/mid-torso while squeezing shoulder blades smoothly together.",
+      "Control the return until the upper back stretches forward."
+    ],
+    "formMistakes": [
+      "Lifting chest completely off the pad using hip momentum."
+    ],
+    "safetyNotes": [
+      "Keep neck neutral and avoid excessive lumbar extension at peak contraction."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["horizontal_pull"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "one_arm_dumbbell_row",
+    "slug": "one-arm-dumbbell-row",
+    "name": "One-Arm Dumbbell Row",
+    "aliases": ["Single-Arm DB Row", "Unilateral Dumbbell Row"],
+    "description": "Unilateral horizontal pull targeting latissimus dorsi, teres major, rhomboids, and trunk anti-rotation.",
+    "instructions": [
+      "Brace one hand on a bench or rack with a neutral spine and staggered stance.",
+      "Pull the dumbbell along an arc toward the hip/lower ribs rather than straight vertically.",
+      "Lower under control to full scapular stretch without twisting the torso."
+    ],
+    "formMistakes": [
+      "Shrugging shoulder forward or rotating the torso excessively to heave the dumbbell."
+    ],
+    "safetyNotes": [
+      "Maintain neutral lumbar alignment and solid bench support."
+    ],
+    "equipmentIds": ["dumbbell", "bench"],
+    "movementPatternIds": ["horizontal_pull"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "unilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "inverted_row",
+    "slug": "inverted-row",
+    "name": "Inverted Bodyweight Row",
+    "aliases": ["Australian Pull-Up", "Bodyweight Row"],
+    "description": "Closed-chain horizontal bodyweight row strengthening mid-back, rear delts, biceps, and trunk bracing.",
+    "instructions": [
+      "Set a barbell or rings around waist height and hang underneath with a rigid plank alignment.",
+      "Pull chest toward the bar while retracting shoulder blades, then lower cleanly."
+    ],
+    "formMistakes": [
+      "Dropping the hips or craning the chin forward to meet the bar."
+    ],
+    "safetyNotes": [
+      "Ensure barbell is pulled against the rack uprights so it cannot slide off hooks."
+    ],
+    "equipmentIds": ["bodyweight", "barbell"],
+    "movementPatternIds": ["horizontal_pull"],
+    "categoryIds": ["compound", "bodyweight_calisthenics"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": true,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "straight_arm_cable_pulldown",
+    "slug": "straight-arm-cable-pulldown",
+    "name": "Straight-Arm Cable Pulldown",
+    "aliases": ["Cable Pullover", "Lat Prayer"],
+    "description": "Shoulder extension cable isolation emphasizing the latissimus dorsi and teres major without biceps limitation.",
+    "instructions": [
+      "Stand back from a high pulley holding a straight bar or rope with soft, locked-angle elbows.",
+      "Drive hands downward in an arc toward the thighs while keeping chest proud and ribs braced.",
+      "Allow arms to return overhead under control to a comfortable lat stretch."
+    ],
+    "formMistakes": [
+      "Bending elbows into a triceps pushdown or rounding the upper spine forward."
+    ],
+    "safetyNotes": [
+      "Avoid overly heavy loads that pull the shoulder joint awkwardly overhead."
+    ],
+    "equipmentIds": ["cable"],
+    "movementPatternIds": ["vertical_pull"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "chin_up",
+    "slug": "chin-up",
+    "name": "Chin-Up",
+    "aliases": ["Supinated Pull-Up", "Underhand Pull-Up"],
+    "description": "Supinated vertical bodyweight pull pairing high latissimus dorsi engagement with strong biceps brachii torque.",
+    "instructions": [
+      "Grip a pull-up bar shoulder-width apart with palms facing toward you.",
+      "Depress shoulder blades and pull until the chin clears the bar, keeping elbows traveling downward in front.",
+      "Lower smoothly to full arm extension."
+    ],
+    "formMistakes": [
+      "Kipping with the knees or cutting the bottom stretch short."
+    ],
+    "safetyNotes": [
+      "Use band assistance or an assisted station if strict reps break form."
+    ],
+    "equipmentIds": ["pullup_dip_station", "bodyweight"],
+    "movementPatternIds": ["vertical_pull"],
+    "categoryIds": ["compound", "bodyweight_calisthenics"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": true,
+    "isTimed": false,
+    "source": "src_kynetic_emg_literature_02",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "barbell_shrug",
+    "slug": "barbell-shrug",
+    "name": "Barbell Shrug",
+    "aliases": ["BB Shrug", "Standing Barbell Shrug"],
+    "description": "Loaded scapular elevation targeting the upper trapezius with heavy grip isometric demand.",
+    "instructions": [
+      "Hold a barbell at arm's length with hands shoulder-width apart and torso upright.",
+      "Elevate shoulders straight upward toward the ears, pause briefly, and lower smoothly."
+    ],
+    "formMistakes": [
+      "Rolling shoulders in circles or bending elbows to pull the bar up."
+    ],
+    "safetyNotes": [
+      "Keep neck relaxed and avoid excessive cervical forward flexion."
+    ],
+    "equipmentIds": ["barbell"],
+    "movementPatternIds": ["vertical_pull"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "dumbbell_shrug",
+    "slug": "dumbbell-shrug",
+    "name": "Dumbbell Shrug",
+    "aliases": ["DB Shrug"],
+    "description": "Neutral-arm scapular elevation targeting the upper and middle trapezius.",
+    "instructions": [
+      "Hold dumbbells at your sides with palms facing inward and torso upright.",
+      "Shrug shoulders upward and slightly back, hold briefly, and lower under control."
+    ],
+    "formMistakes": [
+      "Using bouncing hip momentum or cutting off the bottom stretch."
+    ],
+    "safetyNotes": [
+      "Use straps if grip fatigues before the upper traps on higher-rep sets."
+    ],
+    "equipmentIds": ["dumbbell"],
+    "movementPatternIds": ["vertical_pull"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "incline_dumbbell_curl",
+    "slug": "incline-dumbbell-curl",
+    "name": "Incline Dumbbell Curl",
+    "aliases": ["Incline Biceps Curl"],
+    "description": "Seated incline curl placing the shoulder in slight extension to lengthen the biceps long head.",
+    "instructions": [
+      "Sit against a 45–60 degree incline bench letting arms hang vertically behind the torso.",
+      "Curl dumbbells upward while keeping upper arms pointed down, then lower slowly to full extension."
+    ],
+    "formMistakes": [
+      "Swinging elbows forward at the start of each rep."
+    ],
+    "safetyNotes": [
+      "Avoid an overly flat bench angle if anterior shoulder tightness occurs."
+    ],
+    "equipmentIds": ["dumbbell", "bench"],
+    "movementPatternIds": ["elbow_flexion"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "preacher_ez_curl",
+    "slug": "preacher-ez-curl",
+    "name": "Preacher Curl",
+    "aliases": ["EZ-Bar Preacher Curl", "Dumbbell Preacher Curl"],
+    "description": "Supported elbow flexion isolating the biceps short head and brachialis without torso swing.",
+    "instructions": [
+      "Adjust seat so upper arms rest flush on the preacher pad without shoulder pinching.",
+      "Curl weight smoothly upward, then lower under control until just before hyperextending the elbow."
+    ],
+    "formMistakes": [
+      "Bouncing out of the bottom or lifting elbows off the pad."
+    ],
+    "safetyNotes": [
+      "Control the bottom eccentric portion carefully to protect the distal biceps tendon."
+    ],
+    "equipmentIds": ["barbell", "bench"],
+    "movementPatternIds": ["elbow_flexion"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "cable_hammer_curl",
+    "slug": "cable-hammer-curl",
+    "name": "Rope Cable Hammer Curl",
+    "aliases": ["Cable Hammer Curl", "Neutral Rope Curl"],
+    "description": "Neutral-grip cable elbow flexion emphasizing brachioradialis and brachialis alongside biceps.",
+    "instructions": [
+      "Attach a rope to a low pulley and grip with thumbs facing upward.",
+      "Keep elbows tucked by your ribs and curl rope smoothly toward shoulders without leaning back."
+    ],
+    "formMistakes": [
+      "Flaring elbows outward or leaning backward during heavy reps."
+    ],
+    "safetyNotes": [
+      "Keep wrists neutral throughout the movement."
+    ],
+    "equipmentIds": ["cable"],
+    "movementPatternIds": ["elbow_flexion"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "ez_bar_skullcrusher",
+    "slug": "ez-bar-skullcrusher",
+    "name": "Lying Triceps Extension",
+    "aliases": ["Skullcrusher", "EZ-Bar Lying Triceps Extension"],
+    "description": "Supine elbow extension with overhead shoulder flexion loading all three heads of the triceps, especially the long head.",
+    "instructions": [
+      "Lie flat on a bench holding an EZ-bar or dumbbells with arms angled slightly back behind vertical.",
+      "Bend only at the elbows to lower weight smoothly behind/above the forehead, then extend back cleanly."
+    ],
+    "formMistakes": [
+      "Flaring elbows wide or dropping upper arms forward toward the hips."
+    ],
+    "safetyNotes": [
+      "Lower weight slightly behind the crown of the head and use manageable loads for elbow comfort."
+    ],
+    "equipmentIds": ["barbell", "bench"],
+    "movementPatternIds": ["elbow_extension"],
+    "categoryIds": ["isolation"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "close_grip_push_up",
+    "slug": "close-grip-push-up",
+    "name": "Close-Grip Push-Up",
+    "aliases": ["Diamond Push-Up", "Triceps Push-Up"],
+    "description": "Narrow-hand bodyweight press shifting demand heavily toward triceps brachii and sternocostal chest.",
+    "instructions": [
+      "Place hands inside shoulder width with fingers pointing slightly outward or forward.",
+      "Keep elbows tucked along the ribs as you lower your chest toward your hands, then press to lockout."
+    ],
+    "formMistakes": [
+      "Flaring elbows wide or collapsing the lower back."
+    ],
+    "safetyNotes": [
+      "Widen hands slightly or elevate on a bench if wrists feel compressed."
+    ],
+    "equipmentIds": ["bodyweight"],
+    "movementPatternIds": ["elbow_extension", "horizontal_push"],
+    "categoryIds": ["compound", "bodyweight_calisthenics"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": true,
+    "isTimed": false,
+    "source": "src_kynetic_emg_literature_02",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "wrist_curl",
+    "slug": "wrist-curl",
+    "name": "Barbell Wrist Curl",
+    "aliases": ["Seated Wrist Curl", "Forearm Flexor Curl"],
+    "description": "Seated forearm-supported wrist flexion isolating the wrist and finger flexors.",
+    "instructions": [
+      "Rest forearms flat across a bench or thighs with wrists extending just past the edge, palms up.",
+      "Allow the bar to roll slightly into the fingers, then curl wrists upward under control."
+    ],
+    "formMistakes": [
+      "Lifting forearms off the bench or bouncing quickly."
+    ],
+    "safetyNotes": [
+      "Use light-to-moderate load and smooth range to protect wrist tendons."
+    ],
+    "equipmentIds": ["barbell", "bench"],
+    "movementPatternIds": ["elbow_flexion"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "reverse_wrist_curl",
+    "slug": "reverse-wrist-curl",
+    "name": "Reverse Wrist Curl",
+    "aliases": ["Forearm Extensor Curl", "Pronated Wrist Extension"],
+    "description": "Pronated wrist extension isolating the dorsal forearm extensor musculature.",
+    "instructions": [
+      "Rest forearms on a bench with palms facing down and wrists free to flex over the edge.",
+      "Extend knuckles smoothly upward toward the ceiling and lower slowly."
+    ],
+    "formMistakes": [
+      "Using excessive weight that forces elbow flexion instead of pure wrist extension."
+    ],
+    "safetyNotes": [
+      "Keep volume and load progressive to avoid lateral epicondyle irritation."
+    ],
+    "equipmentIds": ["barbell", "bench"],
+    "movementPatternIds": ["elbow_flexion"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "front_squat",
+    "slug": "front-squat",
+    "name": "Barbell Front Squat",
+    "aliases": ["Front Squat", "Clean-Grip Front Squat"],
+    "description": "Anterior-loaded squat requiring an upright torso, deep knee flexion, and strong quadriceps and upper-back bracing.",
+    "instructions": [
+      "Rack the bar across the anterior deltoids with elbows elevated high and torso braced.",
+      "Descend with knees tracking over toes while maintaining an upright chest.",
+      "Drive upward smoothly keeping elbows up out of the hole."
+    ],
+    "formMistakes": [
+      "Dropping elbows forward at the bottom, causing upper-back rounding."
+    ],
+    "safetyNotes": [
+      "Use safety pins and a cross-arm or strap grip if wrist mobility limits the clean rack."
+    ],
+    "equipmentIds": ["barbell"],
+    "movementPatternIds": ["knee_dominant"],
+    "categoryIds": ["compound"],
+    "difficulty": "advanced",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "goblet_squat",
+    "slug": "goblet-squat",
+    "name": "Goblet Squat",
+    "aliases": ["Dumbbell Goblet Squat", "Kettlebell Goblet Squat"],
+    "description": "Beginner-friendly anterior-loaded squat encouraging deep upright mechanics and strong quadriceps engagement.",
+    "instructions": [
+      "Hold a dumbbell or kettlebell vertically against the upper chest with elbows tucked down.",
+      "Sit down between the hips with heels flat and torso upright, then press through mid-foot to stand."
+    ],
+    "formMistakes": [
+      "Heels lifting off the floor or letting weight drift away from the chest."
+    ],
+    "safetyNotes": [
+      "Adjust stance width and toe-out angle to suit hip anatomy."
+    ],
+    "equipmentIds": ["dumbbell", "kettlebell"],
+    "movementPatternIds": ["knee_dominant"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "walking_lunge",
+    "slug": "walking-lunge",
+    "name": "Dumbbell Walking Lunge",
+    "aliases": ["Walking Lunges", "Dumbbell Lunge"],
+    "description": "Dynamic unilateral knee-and-hip dominant pattern training quadriceps, gluteus maximus, hip abductors, and adductors.",
+    "instructions": [
+      "Hold dumbbells at your sides and step forward into a balanced split stance.",
+      "Lower back knee toward the floor under control, then drive through the front foot into the next step."
+    ],
+    "formMistakes": [
+      "Walking on a narrow tightrope line causing medial knee collapse or balance loss."
+    ],
+    "safetyNotes": [
+      "Keep hip-width lateral spacing between feet and stop short of banging the rear knee."
+    ],
+    "equipmentIds": ["dumbbell"],
+    "movementPatternIds": ["knee_dominant"],
+    "categoryIds": ["compound"],
+    "difficulty": "intermediate",
+    "unilateralMode": "alternating",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "conventional_deadlift",
+    "slug": "conventional-deadlift",
+    "name": "Conventional Deadlift",
+    "aliases": ["Barbell Deadlift", "Deadlift"],
+    "description": "Floor-to-lockout barbell hip hinge and pull engaging glutes, hamstrings, spinal erectors, quads, traps, lats, and grip.",
+    "instructions": [
+      "Stand with feet hip-width and bar over mid-foot; hinge down to grip just outside the legs.",
+      "Brace torso, pull slack out of the bar with lats engaged, and drive the floor away cleanly.",
+      "Lock hips and knees upright together without hyperextending the lower back, then hinge down under control."
+    ],
+    "formMistakes": [
+      "Yanking the bar off the floor with a rounded lower back or letting the bar drift away from the shins."
+    ],
+    "safetyNotes": [
+      "Prioritize spinal bracing and terminate sets if lumbar posture breaks."
+    ],
+    "equipmentIds": ["barbell"],
+    "movementPatternIds": ["hip_hinge"],
+    "categoryIds": ["compound"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": [
+      {
+        "id": "conventional_deadlift_sumo",
+        "name": "Sumo Stance",
+        "setupNotes": "Wide stance with toes turned out and hands gripping inside the knees, increasing adductor and quad demand.",
+        "revision": 1
+      }
+    ]
+  },
+  {
+    "id": "lying_leg_curl",
+    "slug": "lying-leg-curl",
+    "name": "Lying Leg Curl",
+    "aliases": ["Prone Hamstring Curl", "Machine Lying Leg Curl"],
+    "description": "Prone knee flexion isolating the hamstrings with the hip nearly extended.",
+    "instructions": [
+      "Align knees with the machine pivot and keep hips pressed softly into the bench.",
+      "Curl roller pad toward glutes smoothly, pause briefly, and lower under control."
+    ],
+    "formMistakes": [
+      "Arching the lower back and lifting hips off the pad to finish the curl."
+    ],
+    "safetyNotes": [
+      "Keep pad just above the Achilles tendon rather than on the heel."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["hip_hinge"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "hip_adduction_machine",
+    "slug": "hip-adduction-machine",
+    "name": "Seated Hip Adduction Machine",
+    "aliases": ["Adductor Machine", "Inner Thigh Machine"],
+    "description": "Seated hip adduction machine isolating the medial thigh adductor complex.",
+    "instructions": [
+      "Set comfortable outer start angle, sit tall against the pad, and squeeze legs smoothly together.",
+      "Pause briefly at closure and control the eccentric opening."
+    ],
+    "formMistakes": [
+      "Opening the start width past comfortable inner-thigh mobility."
+    ],
+    "safetyNotes": [
+      "Increase range and load gradually to respect groin tendon tolerance."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["knee_dominant"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "hip_abduction_machine",
+    "slug": "hip-abduction-machine",
+    "name": "Seated Hip Abduction Machine",
+    "aliases": ["Abductor Machine", "Glute Medius Machine"],
+    "description": "Seated hip abduction machine targeting gluteus medius, lateral hip rotators, and tensor fasciae latae.",
+    "instructions": [
+      "Sit against the backrest with knee pads positioned comfortably on the outer thighs.",
+      "Drive knees outward smoothly, pause briefly, and control the return."
+    ],
+    "formMistakes": [
+      "Jerking the torso forward or slamming the weight stack."
+    ],
+    "safetyNotes": [
+      "Use smooth tempo through comfortable hip range."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["hip_hinge"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "seated_calf_raise",
+    "slug": "seated-calf-raise",
+    "name": "Seated Calf Raise",
+    "aliases": ["Bent-Knee Calf Raise", "Soleus Calf Raise"],
+    "description": "Bent-knee ankle plantar flexion emphasizing the soleus muscle beneath the gastrocnemius.",
+    "instructions": [
+      "Place balls of feet firmly on the footplate with knee pad secured comfortably above the knees.",
+      "Lower heels into a full stretch with a brief pause, then drive onto the balls of the feet smoothly."
+    ],
+    "formMistakes": [
+      "Bouncing quickly out of the bottom using Achilles tendon recoil."
+    ],
+    "safetyNotes": [
+      "Pause 1–2 seconds in the stretched bottom position with controlled loading."
+    ],
+    "equipmentIds": ["machine"],
+    "movementPatternIds": ["ankle_plantar_flexion"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "tibialis_raise",
+    "slug": "tibialis-raise",
+    "name": "Standing Tibialis Raise",
+    "aliases": ["Wall Tib Raise", "Ankle Dorsiflexion Raise"],
+    "description": "Bodyweight or loaded ankle dorsiflexion isolating the tibialis anterior along the front shin.",
+    "instructions": [
+      "Lean upper back against a wall with heels planted 30–50 cm out in front and knees straight.",
+      "Pull toes and forefoot smoothly upward toward the shins, pause briefly, and lower under control."
+    ],
+    "formMistakes": [
+      "Bending knees or standing too close to the wall to create meaningful resistance."
+    ],
+    "safetyNotes": [
+      "Step closer to the wall to reduce difficulty if shins fatigue early."
+    ],
+    "equipmentIds": ["bodyweight"],
+    "movementPatternIds": ["ankle_plantar_flexion"],
+    "categoryIds": ["isolation", "bodyweight_calisthenics"],
+    "difficulty": "beginner",
+    "unilateralMode": "either",
+    "isBodyweight": true,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "cable_woodchopper",
+    "slug": "cable-woodchopper",
+    "name": "Cable Woodchopper",
+    "aliases": ["Cable Torso Rotation", "Diagonal Woodchop"],
+    "description": "Rotational trunk cable pattern training external and internal obliques along with deep core stabilizers.",
+    "instructions": [
+      "Stand sideways to a high or mid-height pulley gripping a single handle with both hands.",
+      "Rotate torso cleanly across the body with arms nearly straight and hips stable, then return slowly."
+    ],
+    "formMistakes": [
+      "Pulling strictly with the arms instead of rotating the ribcage."
+    ],
+    "safetyNotes": [
+      "Move within controlled rotational spine range without snapping into end range."
+    ],
+    "equipmentIds": ["cable"],
+    "movementPatternIds": ["core_flexion_stability"],
+    "categoryIds": ["compound"],
+    "difficulty": "beginner",
+    "unilateralMode": "unilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "pallof_press",
+    "slug": "pallof-press",
+    "name": "Cable Pallof Press",
+    "aliases": ["Anti-Rotation Press"],
+    "description": "Anti-rotation core bracing exercise challenging obliques and transversus abdominis.",
+    "instructions": [
+      "Stand sideways to a chest-height cable holding the handle against the sternum.",
+      "Press hands straight out in front without letting the cable twist your torso, hold briefly, and return."
+    ],
+    "formMistakes": [
+      "Allowing hips or shoulders to rotate toward the pulley."
+    ],
+    "safetyNotes": [
+      "Maintain tall posture and steady breathing while bracing."
+    ],
+    "equipmentIds": ["cable"],
+    "movementPatternIds": ["core_flexion_stability"],
+    "categoryIds": ["isolation"],
+    "difficulty": "beginner",
+    "unilateralMode": "unilateral",
+    "isBodyweight": false,
+    "isTimed": false,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "ab_wheel_rollout",
+    "slug": "ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "aliases": ["Kneeling Ab Rollout", "Wheel Rollout"],
+    "description": "Anti-extension trunk challenge heavily engaging rectus abdominis, transversus abdominis, lats, and serratus.",
+    "instructions": [
+      "Kneel with hands gripping the ab wheel under shoulders and ribs tucked slightly toward pelvis.",
+      "Roll forward while maintaining posterior pelvic tilt and braced abs, then pull back smoothly."
+    ],
+    "formMistakes": [
+      "Letting the lower back sag into hyperextension at peak reach."
+    ],
+    "safetyNotes": [
+      "Limit rollout distance to the range you can hold without lumbar sagging."
+    ],
+    "equipmentIds": ["bodyweight"],
+    "movementPatternIds": ["core_flexion_stability"],
+    "categoryIds": ["compound", "bodyweight_calisthenics"],
+    "difficulty": "intermediate",
+    "unilateralMode": "bilateral",
+    "isBodyweight": true,
+    "isTimed": false,
+    "source": "src_kynetic_emg_literature_02",
+    "revision": 1,
+    "variants": []
+  },
+  {
+    "id": "forearm_plank",
+    "slug": "forearm-plank",
+    "name": "Forearm Plank",
+    "aliases": ["Front Plank", "Elbow Plank"],
+    "description": "Isometric anti-extension trunk hold engaging transversus abdominis, rectus abdominis, obliques, and serratus anterior.",
+    "instructions": [
+      "Support body weight on forearms and toes with elbows under shoulders and glutes lightly squeezed.",
+      "Push the floor away gently to engage serratus anterior and hold neutral spinal alignment."
+    ],
+    "formMistakes": [
+      "Dropping hips toward the floor or piking hips high."
+    ],
+    "safetyNotes": [
+      "End the timed hold when lumbar posture begins to sag."
+    ],
+    "equipmentIds": ["bodyweight"],
+    "movementPatternIds": ["core_flexion_stability"],
+    "categoryIds": ["isolation", "bodyweight_calisthenics"],
+    "difficulty": "beginner",
+    "unilateralMode": "bilateral",
+    "isBodyweight": true,
+    "isTimed": true,
+    "source": "src_kynetic_kinesiology_review_01",
+    "revision": 1,
+    "variants": []
   }
 ]

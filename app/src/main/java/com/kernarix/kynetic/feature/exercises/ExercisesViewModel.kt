@@ -35,8 +35,12 @@ data class ExercisesUiState(
             query.equipmentId,
             query.movementPatternId,
             query.categoryId,
-            query.difficulty
-        ).size + if (query.favoritesOnly) 1 else 0
+            query.difficulty,
+            query.tag
+        ).size +
+            (if (query.favoritesOnly) 1 else 0) +
+            (if (query.customOnly) 1 else 0) +
+            (if (query.includeArchivedCustom) 1 else 0)
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -115,8 +119,23 @@ class ExercisesViewModel @Inject constructor(
         }
     }
 
+    fun onTagSelected(tag: String?) {
+        searchQuery.update { current ->
+            val next = if (current.tag == tag) null else tag
+            current.copy(tag = next)
+        }
+    }
+
     fun onToggleFavoritesOnly() {
         searchQuery.update { it.copy(favoritesOnly = !it.favoritesOnly) }
+    }
+
+    fun onToggleCustomOnly() {
+        searchQuery.update { it.copy(customOnly = !it.customOnly) }
+    }
+
+    fun onToggleIncludeArchived() {
+        searchQuery.update { it.copy(includeArchivedCustom = !it.includeArchivedCustom) }
     }
 
     fun onSortOrderSelected(sortOrder: ExerciseSortOrder) {

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -186,7 +187,10 @@ fun EmptyState(
             )
             if (actionLabel != null && onActionClick != null) {
                 Spacer(modifier = Modifier.height(4.dp))
-                Button(onClick = onActionClick) {
+                Button(
+                    onClick = onActionClick,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) {
                     Text(text = actionLabel)
                 }
             }
@@ -231,7 +235,10 @@ fun ErrorState(
                 color = KyneticTheme.extended.secondaryText
             )
             if (onRetry != null) {
-                TextButton(onClick = onRetry) {
+                TextButton(
+                    onClick = onRetry,
+                    modifier = Modifier.defaultMinSize(minHeight = 48.dp)
+                ) {
                     Text(text = "Retry")
                 }
             }

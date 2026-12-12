@@ -30,7 +30,9 @@ data class ExerciseDetailUiState(
     val stabilizers: List<ExerciseMuscleContribution> = emptyList(),
     val notesDraft: String = "",
     val hasUnsavedNotes: Boolean = false,
-    val isSavingNotes: Boolean = false
+    val isSavingNotes: Boolean = false,
+    val newTagInput: String = "",
+    val actionMessage: String? = null
 ) {
     val visibleIn3DCount: Int
         get() = activeContributions.count { it.muscle.isVisibleIn3D }
@@ -49,13 +51,21 @@ class ExerciseDetailViewModel @Inject constructor(
     private val selectedVariantId = MutableStateFlow<String?>(null)
     private val notesDraft = MutableStateFlow<String?>(null)
     private val isSavingNotes = MutableStateFlow(false)
+    private val newTagInput = MutableStateFlow("")
+    private val actionMessage = MutableStateFlow<String?>(null)
+
+    private val editorControls = combine(
+        newTagInput,
+        actionMessage
+    ) { tag, message -> tag to message }
 
     val uiState: StateFlow<ExerciseDetailUiState> = combine(
         exerciseRepository.observeExerciseDetail(route.exerciseId),
         selectedVariantId,
         notesDraft,
-        isSavingNotes
-    ) { detail, variantId, draft, saving ->
+        isSavingNotes,
+        editorControls
+    ) { detail, variantId, draft, saving, (tagText, message) ->
         if (detail == null) {
             ExerciseDetailUiState(isLoading = false, detail = null)
         } else {
@@ -87,7 +97,9 @@ class ExerciseDetailViewModel @Inject constructor(
                 },
                 notesDraft = currentDraft,
                 hasUnsavedNotes = currentDraft != detail.userNotes,
-                isSavingNotes = saving
+                isSavingNotes = saving,
+                newTagInput = tagText,
+                actionMessage = message
             )
         }
     }.stateIn(
@@ -119,5 +131,58 @@ class ExerciseDetailViewModel @Inject constructor(
             notesDraft.value = null
             isSavingNotes.value = false
         }
+    }
+
+    fun onNewTagInputChange(text: String) {
+        newTagInput.value = text
+    }
+
+    fun onAddTag() {
+        val trimmed = newTagInput.value.trim()
+        val currentTags = uiState.value.detail?.userTags.orEmpty()
+        if (trimmed.isEmpty()) return
+        if (currentTags.any { it.equals(trimmed, ignoreCase = true) }) {
+            newTagInput.value = ""
+            return
+        }
+        viewModelScope.launch {
+            exerciseRepository.setExerciseTags(route.exerciseId, currentTags + trimmed)
+            newTagInput.value = ""
+        }
+    }
+
+    fun onRemoveTag(tag: String) {
+        val currentTags = uiState.value.detail?.userTags.orEmpty()
+        viewModelScope.launch {
+            exerciseRepository.setExerciseTags(
+                route.exerciseId,
+                currentTags.filterNot { it.equals(tag, ignoreCase = true) }
+            )
+        }
+    }
+
+    fun onToggleArchive() {
+        val detail = uiState.value.detail ?: return
+        viewModelScope.launch {
+            if (detail.exercise.isArchived) {
+                exerciseRepository.restoreCustomExercise(route.exerciseId)
+                actionMessage.value = "Restored exercise from archive."
+            } else {
+                exerciseRepository.archiveCustomExercise(route.exerciseId)
+                actionMessage.value = "Archived exercise (historical workouts preserved)."
+            }
+        }
+    }
+
+    fun onResetBuiltInOverrides() {
+        viewModelScope.launch {
+            exerciseRepository.clearBuiltInOverride(route.exerciseId)
+            exerciseRepository.clearCustomMappings(route.exerciseId)
+            actionMessage.value = "Reset built-in overrides and custom mappings."
+        }
+    }
+
+    fun onDismissActionMessage() {
+        actionMessage.value = null
     }
 }

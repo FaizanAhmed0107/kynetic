@@ -4,6 +4,8 @@ import app.cash.turbine.test
 import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.ExerciseRepository
 import com.kernarix.kynetic.core.model.CatalogueStatus
+import com.kernarix.kynetic.core.model.CustomExerciseDraft
+import com.kernarix.kynetic.core.model.CustomMuscleMappingDraft
 import com.kernarix.kynetic.core.model.Exercise
 import com.kernarix.kynetic.core.model.ExerciseDetail
 import com.kernarix.kynetic.core.model.ExerciseDifficulty
@@ -11,6 +13,7 @@ import com.kernarix.kynetic.core.model.ExerciseFilterOptions
 import com.kernarix.kynetic.core.model.ExerciseListItem
 import com.kernarix.kynetic.core.model.ExerciseSearchQuery
 import com.kernarix.kynetic.core.model.UnilateralMode
+import com.kernarix.kynetic.core.model.UserExerciseOverride
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -155,5 +158,15 @@ class ExercisesViewModelTest {
 
         override suspend fun toggleFavorite(exerciseId: String) = Unit
         override suspend fun updateUserNotes(exerciseId: String, notes: String) = Unit
+        override suspend fun createCustomExercise(draft: CustomExerciseDraft) = Result.success("custom_1")
+        override suspend fun updateCustomExercise(exerciseId: String, draft: CustomExerciseDraft) = Result.success(Unit)
+        override suspend fun duplicateExerciseAsCustom(sourceExerciseId: String, customName: String?) = Result.success("custom_dup")
+        override suspend fun archiveCustomExercise(exerciseId: String) = Result.success(Unit)
+        override suspend fun restoreCustomExercise(exerciseId: String) = Result.success(Unit)
+        override suspend fun saveBuiltInOverride(exerciseId: String, override: UserExerciseOverride) = Result.success(Unit)
+        override suspend fun clearBuiltInOverride(exerciseId: String) = Result.success(Unit)
+        override suspend fun saveCustomMappings(exerciseId: String, mappings: List<CustomMuscleMappingDraft>) = Result.success(Unit)
+        override suspend fun clearCustomMappings(exerciseId: String) = Result.success(Unit)
+        override suspend fun setExerciseTags(exerciseId: String, tags: List<String>) = Result.success(Unit)
     }
 }

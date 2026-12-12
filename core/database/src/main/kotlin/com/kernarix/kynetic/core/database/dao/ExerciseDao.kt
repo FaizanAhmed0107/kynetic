@@ -29,12 +29,29 @@ interface ExerciseDao {
     fun observeActiveExercisesWithRelations(): Flow<List<ExerciseWithRelations>>
 
     @Transaction
+    @Query("SELECT * FROM exercise ORDER BY name ASC")
+    fun observeAllExercisesWithRelations(): Flow<List<ExerciseWithRelations>>
+
+    @Transaction
     @Query("SELECT * FROM exercise WHERE id = :exerciseId LIMIT 1")
     fun observeExerciseWithRelations(exerciseId: String): Flow<ExerciseWithRelations?>
 
     @Transaction
     @Query("SELECT * FROM exercise WHERE id = :exerciseId LIMIT 1")
     suspend fun getExerciseWithRelations(exerciseId: String): ExerciseWithRelations?
+
+    @Transaction
+    @Query("SELECT * FROM exercise WHERE is_custom = 1 ORDER BY name ASC")
+    suspend fun getCustomExercisesWithRelations(): List<ExerciseWithRelations>
+
+    @Query("SELECT * FROM exercise WHERE id = :exerciseId LIMIT 1")
+    suspend fun getExerciseById(exerciseId: String): ExerciseEntity?
+
+    @Query("SELECT * FROM exercise WHERE slug = :slug LIMIT 1")
+    suspend fun getExerciseBySlug(slug: String): ExerciseEntity?
+
+    @Query("SELECT id FROM exercise WHERE is_custom = 0")
+    suspend fun getBuiltInExerciseIds(): List<String>
 
     @Query("SELECT * FROM exercise_variant WHERE id = :variantId LIMIT 1")
     suspend fun getVariantById(variantId: String): ExerciseVariantEntity?
@@ -57,8 +74,17 @@ interface ExerciseDao {
     @Query("SELECT * FROM user_exercise_state WHERE exercise_id = :exerciseId LIMIT 1")
     suspend fun getUserExerciseState(exerciseId: String): UserExerciseStateEntity?
 
+    @Query("SELECT * FROM user_exercise_state")
+    suspend fun getAllUserExerciseStates(): List<UserExerciseStateEntity>
+
     @Upsert
     suspend fun upsertUserExerciseState(state: UserExerciseStateEntity)
+
+    @Upsert
+    suspend fun upsertUserExerciseStates(states: List<UserExerciseStateEntity>)
+
+    @Query("DELETE FROM user_exercise_state")
+    suspend fun deleteAllUserExerciseStates()
 
     @Upsert
     suspend fun upsertEquipment(items: List<EquipmentEntity>)
@@ -71,6 +97,9 @@ interface ExerciseDao {
 
     @Upsert
     suspend fun upsertMappingSources(sources: List<MappingSourceEntity>)
+
+    @Upsert
+    suspend fun upsertExercise(exercise: ExerciseEntity)
 
     @Upsert
     suspend fun upsertExercises(exercises: List<ExerciseEntity>)
@@ -92,6 +121,24 @@ interface ExerciseDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCategoryCrossRefs(refs: List<ExerciseCategoryCrossRef>)
+
+    @Query("DELETE FROM exercise_alias WHERE exercise_id = :exerciseId")
+    suspend fun deleteAliasesForExercise(exerciseId: String)
+
+    @Query("DELETE FROM exercise_equipment WHERE exercise_id = :exerciseId")
+    suspend fun deleteEquipmentCrossRefsForExercise(exerciseId: String)
+
+    @Query("DELETE FROM exercise_movement_pattern WHERE exercise_id = :exerciseId")
+    suspend fun deleteMovementPatternCrossRefsForExercise(exerciseId: String)
+
+    @Query("DELETE FROM exercise_category_map WHERE exercise_id = :exerciseId")
+    suspend fun deleteCategoryCrossRefsForExercise(exerciseId: String)
+
+    @Query("DELETE FROM exercise_muscle_mapping WHERE exercise_id = :exerciseId")
+    suspend fun deleteMappingsForExercise(exerciseId: String)
+
+    @Query("DELETE FROM exercise WHERE is_custom = 1")
+    suspend fun deleteAllCustomExercises()
 
     @Query("DELETE FROM exercise_alias WHERE exercise_id IN (SELECT id FROM exercise WHERE is_custom = 0)")
     suspend fun deleteBuiltInAliases()

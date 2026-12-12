@@ -17,14 +17,14 @@ object KyneticPalette {
     val DarkAccent = Color(0xFFF59E0B)
     val DarkOnAccent = Color(0xFF1A1200)
 
-    // Light theme tokens with equivalent contrast
+    // Light theme tokens with WCAG AA contrast (>= 4.5:1 for primary text & accent controls)
     val LightBackground = Color(0xFFF6F7F9)
     val LightSurface = Color(0xFFFFFFFF)
     val LightElevatedSurface = Color(0xFFECEFF4)
     val LightBorder = Color(0xFFD5DBE3)
     val LightPrimaryText = Color(0xFF111418)
     val LightSecondaryText = Color(0xFF57606A)
-    val LightAccent = Color(0xFFD97706)
+    val LightAccent = Color(0xFFB45309)
     val LightOnAccent = Color(0xFFFFFFFF)
 
     // Semantic / Status

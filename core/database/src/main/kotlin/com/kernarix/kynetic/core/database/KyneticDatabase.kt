@@ -6,10 +6,12 @@ import androidx.room.TypeConverters
 import com.kernarix.kynetic.core.database.converter.KyneticTypeConverters
 import com.kernarix.kynetic.core.database.dao.AnatomyDao
 import com.kernarix.kynetic.core.database.dao.CatalogueMetadataDao
+import com.kernarix.kynetic.core.database.dao.CustomCatalogueDao
 import com.kernarix.kynetic.core.database.dao.ExerciseDao
 import com.kernarix.kynetic.core.database.dao.WorkoutDao
 import com.kernarix.kynetic.core.database.entity.BodyRegionEntity
 import com.kernarix.kynetic.core.database.entity.CatalogueMetadataEntity
+import com.kernarix.kynetic.core.database.entity.CustomMappingEntity
 import com.kernarix.kynetic.core.database.entity.EquipmentEntity
 import com.kernarix.kynetic.core.database.entity.ExerciseAliasEntity
 import com.kernarix.kynetic.core.database.entity.ExerciseCategoryCrossRef
@@ -25,7 +27,9 @@ import com.kernarix.kynetic.core.database.entity.MuscleEntity
 import com.kernarix.kynetic.core.database.entity.MuscleGroupEntity
 import com.kernarix.kynetic.core.database.entity.PerformedSetEntity
 import com.kernarix.kynetic.core.database.entity.SetSegmentEntity
+import com.kernarix.kynetic.core.database.entity.UserExerciseOverrideEntity
 import com.kernarix.kynetic.core.database.entity.UserExerciseStateEntity
+import com.kernarix.kynetic.core.database.entity.UserTagEntity
 import com.kernarix.kynetic.core.database.entity.WorkoutExerciseEntryEntity
 import com.kernarix.kynetic.core.database.entity.WorkoutSessionEntity
 
@@ -50,9 +54,12 @@ import com.kernarix.kynetic.core.database.entity.WorkoutSessionEntity
         WorkoutSessionEntity::class,
         WorkoutExerciseEntryEntity::class,
         PerformedSetEntity::class,
-        SetSegmentEntity::class
+        SetSegmentEntity::class,
+        UserExerciseOverrideEntity::class,
+        CustomMappingEntity::class,
+        UserTagEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 @TypeConverters(KyneticTypeConverters::class)
@@ -61,6 +68,7 @@ abstract class KyneticDatabase : RoomDatabase() {
     abstract fun anatomyDao(): AnatomyDao
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutDao(): WorkoutDao
+    abstract fun customCatalogueDao(): CustomCatalogueDao
 
     companion object {
         const val DATABASE_NAME = "kynetic.db"

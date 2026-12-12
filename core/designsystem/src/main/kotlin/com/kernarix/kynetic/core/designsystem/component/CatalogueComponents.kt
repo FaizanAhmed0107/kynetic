@@ -125,7 +125,11 @@ fun ExerciseSummaryCard(
     isFavorite: Boolean,
     onFavoriteClick: () -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isCustom: Boolean = false,
+    hasOverride: Boolean = false,
+    isArchived: Boolean = false,
+    userTags: List<String> = emptyList()
 ) {
     Surface(
         modifier = modifier
@@ -186,6 +190,23 @@ fun ExerciseSummaryCard(
                 }
             }
 
+            if (isCustom || hasOverride || isArchived) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (isCustom) {
+                        KyneticTagChip(label = "Custom", emphasized = true)
+                    }
+                    if (hasOverride) {
+                        KyneticTagChip(label = "Modified", emphasized = true)
+                    }
+                    if (isArchived) {
+                        KyneticTagChip(label = "Archived")
+                    }
+                }
+            }
+
             if (primeMoverLabels.isNotEmpty() || secondaryContributorCount > 0) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -200,7 +221,7 @@ fun ExerciseSummaryCard(
                 }
             }
 
-            val metaTags = equipmentNames + movementPatternNames
+            val metaTags = equipmentNames + movementPatternNames + userTags.map { "#$it" }
             if (metaTags.isNotEmpty()) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

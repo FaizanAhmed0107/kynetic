@@ -22,6 +22,9 @@ interface AnatomyDao {
     @Query("SELECT * FROM muscle WHERE id = :muscleId LIMIT 1")
     fun observeMuscle(muscleId: String): Flow<MuscleEntity?>
 
+    @Query("SELECT id FROM muscle")
+    suspend fun getAllMuscleIds(): List<String>
+
     @Upsert
     suspend fun upsertBodyRegions(regions: List<BodyRegionEntity>)
 

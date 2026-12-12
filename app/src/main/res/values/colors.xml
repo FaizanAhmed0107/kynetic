@@ -2,4 +2,7 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="kynetic_obsidian_bg">#FF0E1013</color>
+    <color name="kynetic_light_bg">#FFF6F7F9</color>
+    <color name="kynetic_amber">#FFF59E0B</color>
 </resources>

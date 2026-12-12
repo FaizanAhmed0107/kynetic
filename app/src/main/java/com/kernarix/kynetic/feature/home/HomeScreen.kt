@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -17,8 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,6 +45,7 @@ fun HomeRoute(
     onStartWorkoutClick: () -> Unit,
     onBrowseExercisesClick: () -> Unit,
     onOpenWorkoutClick: (String) -> Unit,
+    onOpenBackupSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
@@ -51,6 +55,9 @@ fun HomeRoute(
         onStartWorkoutClick = onStartWorkoutClick,
         onBrowseExercisesClick = onBrowseExercisesClick,
         onOpenWorkoutClick = onOpenWorkoutClick,
+        onCompleteOnboarding = viewModel::onCompleteOnboarding,
+        onDismissBackupReminder = viewModel::onDismissBackupReminder,
+        onOpenBackupSettingsClick = onOpenBackupSettingsClick,
         modifier = modifier
     )
 }
@@ -61,7 +68,10 @@ fun HomeScreen(
     onStartWorkoutClick: () -> Unit,
     onBrowseExercisesClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onOpenWorkoutClick: (String) -> Unit = {}
+    onOpenWorkoutClick: (String) -> Unit = {},
+    onCompleteOnboarding: () -> Unit = {},
+    onDismissBackupReminder: () -> Unit = {},
+    onOpenBackupSettingsClick: () -> Unit = {}
 ) {
     val weightUnit = uiState.preferences.weightUnit
     Column(
@@ -71,6 +81,22 @@ fun HomeScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (uiState.showOnboarding) {
+            FirstRunOnboardingCard(
+                onGotItClick = onCompleteOnboarding,
+                onOpenBackupSettingsClick = {
+                    onCompleteOnboarding()
+                    onOpenBackupSettingsClick()
+                }
+            )
+        } else if (uiState.showBackupReminder) {
+            BackupReminderCard(
+                lastBackupDateIso = uiState.lastBackupDateIso,
+                onExportClick = onOpenBackupSettingsClick,
+                onDismissClick = onDismissBackupReminder
+            )
+        }
+
         SectionHeader(
             title = "Training readiness",
             trailing = if (uiState.todayLocalDateIso.isNotEmpty()) {
@@ -193,6 +219,120 @@ fun HomeScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+@Composable
+private fun FirstRunOnboardingCard(
+    onGotItClick: () -> Unit,
+    onOpenBackupSettingsClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            KyneticTagChip(label = "FIRST-RUN GUIDE", emphasized = true)
+            Text(
+                text = "Offline storage, backups & exposure estimates",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "• Local-only storage: Workouts and custom exercises stay on this device with zero internet access. Uninstalling without an export removes local data.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = KyneticTheme.extended.secondaryText
+            )
+            Text(
+                text = "• You own your backups: Export or restore portable .kynetic.json files anytime in Settings.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = KyneticTheme.extended.secondaryText
+            )
+            Text(
+                text = "• Estimated training exposure: Muscle heatmaps aggregate categorical contribution tiers across logged sets—not literal EMG activation or hypertrophy.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = KyneticTheme.extended.secondaryText
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onGotItClick,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text("Got it")
+                }
+                OutlinedButton(
+                    onClick = onOpenBackupSettingsClick,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text("Backup settings")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BackupReminderCard(
+    lastBackupDateIso: String?,
+    onExportClick: () -> Unit,
+    onDismissClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(8.dp),
+        color = KyneticTheme.extended.elevatedSurface,
+        border = BorderStroke(1.dp, KyneticTheme.extended.hairlineBorder)
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            KyneticTagChip(label = "LOCAL BACKUP REMINDER")
+            Text(
+                text = if (lastBackupDateIso == null) {
+                    "No local backup exported yet"
+                } else {
+                    "Backup reminder (last exported $lastBackupDateIso)"
+                },
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "Because Kynetic has no cloud account, exporting a .kynetic.json backup keeps your workouts and custom exercises safe across device changes.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = KyneticTheme.extended.secondaryText
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Button(
+                    onClick = onExportClick,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Open Backup")
+                }
+                TextButton(
+                    onClick = onDismissClick,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Remind later")
+                }
+            }
+        }
     }
 }
 

@@ -4,17 +4,21 @@ import com.kernarix.kynetic.core.common.DispatcherProvider
 import com.kernarix.kynetic.core.common.SystemTimeProvider
 import com.kernarix.kynetic.core.common.TimeProvider
 import com.kernarix.kynetic.core.data.catalogue.CatalogueSeederImpl
+import com.kernarix.kynetic.core.data.preferences.LocalAppStateDataStoreRepository
 import com.kernarix.kynetic.core.data.preferences.UserPreferencesDataStoreRepository
 import com.kernarix.kynetic.core.data.repository.AnalyticsRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.AnatomyRepositoryImpl
+import com.kernarix.kynetic.core.data.repository.BackupRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.CatalogueStatusRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.ExerciseRepositoryImpl
 import com.kernarix.kynetic.core.data.repository.WorkoutRepositoryImpl
 import com.kernarix.kynetic.core.domain.AnalyticsRepository
 import com.kernarix.kynetic.core.domain.AnatomyRepository
+import com.kernarix.kynetic.core.domain.BackupRepository
 import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
 import com.kernarix.kynetic.core.domain.ExerciseRepository
+import com.kernarix.kynetic.core.domain.LocalAppStateRepository
 import com.kernarix.kynetic.core.domain.UserPreferencesRepository
 import com.kernarix.kynetic.core.domain.WorkoutRepository
 import dagger.Binds
@@ -35,6 +39,12 @@ abstract class DataBindsModule {
     abstract fun bindUserPreferencesRepository(
         impl: UserPreferencesDataStoreRepository
     ): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLocalAppStateRepository(
+        impl: LocalAppStateDataStoreRepository
+    ): LocalAppStateRepository
 
     @Binds
     @Singleton
@@ -71,6 +81,12 @@ abstract class DataBindsModule {
     abstract fun bindAnalyticsRepository(
         impl: AnalyticsRepositoryImpl
     ): AnalyticsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBackupRepository(
+        impl: BackupRepositoryImpl
+    ): BackupRepository
 }
 
 @Module

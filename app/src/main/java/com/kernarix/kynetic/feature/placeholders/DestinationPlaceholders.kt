@@ -1,29 +1,3 @@
 package com.kernarix.kynetic.feature.placeholders
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import com.kernarix.kynetic.core.designsystem.component.EmptyState
-import com.kernarix.kynetic.core.designsystem.component.HeatmapLegend
-import com.kernarix.kynetic.core.designsystem.component.SectionHeader
-
-@Composable
-fun MusclesScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        SectionHeader(title = "3D muscle exposure map")
-        HeatmapLegend(scaleLabel = "Relative to period")
-        EmptyState(
-            title = "3D viewer & 2D fallback queued for Phase 4",
-            description = "SceneView/Filament anatomy rendering, camera presets, muscle selection, and estimated exposure breakdowns will appear here."
-        )
-    }
-}
+// All top-level destinations are now implemented in their respective feature packages.

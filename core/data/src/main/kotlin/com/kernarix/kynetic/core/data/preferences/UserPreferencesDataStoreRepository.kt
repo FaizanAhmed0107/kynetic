@@ -77,4 +77,20 @@ class UserPreferencesDataStoreRepository @Inject constructor(
             }
         }
     }
+
+    override suspend fun replacePreferences(preferences: UserPreferences) {
+        context.userPreferencesDataStore.edit { prefs ->
+            prefs[Keys.WEIGHT_UNIT] = preferences.weightUnit.name
+            prefs[Keys.THEME_MODE] = preferences.themeMode.name
+            prefs[Keys.INCLUDE_WARMUPS] = preferences.includeWarmupsInExposure
+            prefs[Keys.WARMUP_WEIGHT] = preferences.warmupExposureWeight
+            prefs[Keys.HEATMAP_SCALE_MODE] = preferences.heatmapScaleMode.name
+            val bodyweight = preferences.userBodyweightKg
+            if (bodyweight == null) {
+                prefs.remove(Keys.USER_BODYWEIGHT_KG)
+            } else {
+                prefs[Keys.USER_BODYWEIGHT_KG] = bodyweight
+            }
+        }
+    }
 }

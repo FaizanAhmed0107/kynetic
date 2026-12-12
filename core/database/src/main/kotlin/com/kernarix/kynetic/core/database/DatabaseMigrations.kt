@@ -333,4 +333,61 @@ object DatabaseMigrations {
             db.execSQL("CREATE INDEX IF NOT EXISTS `index_set_segment_performed_set_id` ON `set_segment` (`performed_set_id`)")
         }
     }
+
+    val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `user_exercise_override` (
+                    `exercise_id` TEXT NOT NULL,
+                    `custom_name` TEXT,
+                    `custom_aliases_json` TEXT,
+                    `custom_description` TEXT,
+                    `custom_instructions_json` TEXT,
+                    `custom_notes` TEXT,
+                    `is_archived_override` INTEGER NOT NULL,
+                    `updated_at_epoch_millis` INTEGER NOT NULL,
+                    PRIMARY KEY(`exercise_id`)
+                )
+                """.trimIndent()
+            )
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `custom_mapping` (
+                    `id` TEXT NOT NULL,
+                    `exercise_id` TEXT NOT NULL,
+                    `variant_id` TEXT,
+                    `muscle_region_id` TEXT NOT NULL,
+                    `contribution_level` INTEGER NOT NULL,
+                    `role` TEXT NOT NULL,
+                    `confidence` TEXT NOT NULL,
+                    `rationale` TEXT NOT NULL,
+                    `conditions` TEXT NOT NULL,
+                    `revision` INTEGER NOT NULL,
+                    `updated_at_epoch_millis` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_custom_mapping_exercise_id` ON `custom_mapping` (`exercise_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_custom_mapping_muscle_region_id` ON `custom_mapping` (`muscle_region_id`)")
+
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `user_tag` (
+                    `id` TEXT NOT NULL,
+                    `exercise_id` TEXT NOT NULL,
+                    `tag` TEXT NOT NULL,
+                    `tag_normalized` TEXT NOT NULL,
+                    `created_at_epoch_millis` INTEGER NOT NULL,
+                    PRIMARY KEY(`id`)
+                )
+                """.trimIndent()
+            )
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_tag_exercise_id` ON `user_tag` (`exercise_id`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_user_tag_tag_normalized` ON `user_tag` (`tag_normalized`)")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_user_tag_exercise_id_tag_normalized` ON `user_tag` (`exercise_id`, `tag_normalized`)")
+        }
+    }
 }

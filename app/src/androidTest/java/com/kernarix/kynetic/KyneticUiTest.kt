@@ -2,13 +2,16 @@ package com.kernarix.kynetic
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import com.kernarix.kynetic.core.designsystem.theme.KyneticTheme
 import com.kernarix.kynetic.core.model.AnalyticsDateRange
 import com.kernarix.kynetic.core.model.AnatomicalLevel
+import com.kernarix.kynetic.core.model.BackupPreview
 import com.kernarix.kynetic.core.model.CatalogueStatus
 import com.kernarix.kynetic.core.model.ConfidenceLevel
 import com.kernarix.kynetic.core.model.ContributionLevel
+import com.kernarix.kynetic.core.model.DataAvailabilityState
 import com.kernarix.kynetic.core.model.DateRangePreset
 import com.kernarix.kynetic.core.model.Equipment
 import com.kernarix.kynetic.core.model.Exercise
@@ -19,10 +22,14 @@ import com.kernarix.kynetic.core.model.ExerciseMuscleContribution
 import com.kernarix.kynetic.core.model.ExerciseMuscleMapping
 import com.kernarix.kynetic.core.model.ExposureBand
 import com.kernarix.kynetic.core.model.HeatmapScaleMode
+import com.kernarix.kynetic.core.model.ImportMode
 import com.kernarix.kynetic.core.model.LoadKind
 import com.kernarix.kynetic.core.model.Muscle
 import com.kernarix.kynetic.core.model.MuscleDepthLayer
+import com.kernarix.kynetic.core.model.MuscleExerciseContributionSummary
 import com.kernarix.kynetic.core.model.MuscleExposureSummary
+import com.kernarix.kynetic.core.model.MuscleGroup
+import com.kernarix.kynetic.core.model.MuscleRenderState
 import com.kernarix.kynetic.core.model.MuscleSideMode
 import com.kernarix.kynetic.core.model.PerformedSet
 import com.kernarix.kynetic.core.model.PeriodAnalyticsSummary
@@ -39,6 +46,9 @@ import com.kernarix.kynetic.core.model.WorkoutExerciseEntry
 import com.kernarix.kynetic.core.model.WorkoutSession
 import com.kernarix.kynetic.core.model.WorkoutSessionStatus
 import com.kernarix.kynetic.core.model.WorkoutSessionSummary
+import com.kernarix.kynetic.feature.customexercise.CustomExerciseEditorScreen
+import com.kernarix.kynetic.feature.customexercise.CustomExerciseEditorUiState
+import com.kernarix.kynetic.feature.customexercise.EditableMappingItem
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailScreen
 import com.kernarix.kynetic.feature.exercisedetail.ExerciseDetailUiState
 import com.kernarix.kynetic.feature.exercises.ExercisesScreen
@@ -50,9 +60,17 @@ import com.kernarix.kynetic.feature.history.HistorySessionItem
 import com.kernarix.kynetic.feature.history.HistoryUiState
 import com.kernarix.kynetic.feature.home.HomeScreen
 import com.kernarix.kynetic.feature.home.HomeUiState
+import com.kernarix.kynetic.feature.muscles.MuscleMapListItem
+import com.kernarix.kynetic.feature.muscles.MusclesScreen
+import com.kernarix.kynetic.feature.muscles.MusclesUiState
+import com.kernarix.kynetic.feature.settings.SettingsScreen
+import com.kernarix.kynetic.feature.settings.SettingsUiState
 import com.kernarix.kynetic.feature.workout.RestTimerUiState
 import com.kernarix.kynetic.feature.workout.WorkoutScreen
 import com.kernarix.kynetic.feature.workout.WorkoutUiState
+import com.kernarix.kynetic.visualization.anatomy3d.AnatomyRenderSource
+import com.kernarix.kynetic.visualization.anatomy3d.AnatomyViewMode
+import com.kernarix.kynetic.visualization.anatomy3d.BilateralExposureBands
 import org.junit.Rule
 import org.junit.Test
 
@@ -138,6 +156,53 @@ class KyneticUiTest {
         composeRule.onNodeWithText("Resume Workout").assertIsDisplayed()
         composeRule.onNodeWithText("Upper A").assertIsDisplayed()
         composeRule.onNodeWithText("Lower B").assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreenDisplaysFirstRunGuideAndBackupReminderStates() {
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.LIGHT) {
+                HomeScreen(
+                    uiState = HomeUiState(
+                        isLoading = false,
+                        todayLocalDateIso = "2026-12-11",
+                        catalogueStatus = CatalogueStatus("1.0.0", 65, 44, 1000L),
+                        showOnboarding = true,
+                        showBackupReminder = false
+                    ),
+                    onStartWorkoutClick = {},
+                    onBrowseExercisesClick = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("FIRST-RUN GUIDE").assertIsDisplayed()
+        composeRule.onNodeWithText("Offline storage, backups & exposure estimates").assertIsDisplayed()
+        composeRule.onNodeWithText("Got it").assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreenDisplaysBackupReminderWhenOnboardingCompleted() {
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                HomeScreen(
+                    uiState = HomeUiState(
+                        isLoading = false,
+                        todayLocalDateIso = "2026-12-11",
+                        catalogueStatus = CatalogueStatus("1.0.0", 65, 44, 1000L),
+                        showOnboarding = false,
+                        showBackupReminder = true,
+                        lastBackupDateIso = null
+                    ),
+                    onStartWorkoutClick = {},
+                    onBrowseExercisesClick = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("LOCAL BACKUP REMINDER").assertIsDisplayed()
+        composeRule.onNodeWithText("No local backup exported yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Open Backup").assertIsDisplayed()
     }
 
     @Test
@@ -541,6 +606,365 @@ class KyneticUiTest {
 
         composeRule.onNodeWithText("Mid Chest").assertIsDisplayed()
         composeRule.onNodeWithText("Very high").assertIsDisplayed()
+    }
+
+    @Test
+    fun musclesScreen2dFallbackDisplaysLegendAndSynchronizedList() {
+        val range = AnalyticsDateRange(DateRangePreset.WEEK, "2026-12-05", "2026-12-11")
+        val chestItem = sampleMuscleItem(
+            id = "pec_sternal",
+            name = "Pectoralis Major (Sternocostal)",
+            commonName = "Mid/lower chest",
+            isVisibleIn3D = true,
+            depthLayer = MuscleDepthLayer.SUPERFICIAL,
+            band = ExposureBand.HIGH,
+            score = 4.0
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                MusclesScreen(
+                    uiState = MusclesUiState(
+                        isLoading = false,
+                        selectedRange = range,
+                        viewMode = AnatomyViewMode.TWO_D,
+                        renderSource = AnatomyRenderSource.FALLBACK_2D,
+                        muscleGroups = listOf(MuscleGroup("chest", "upper_body", "Chest", 1)),
+                        allMuscles = listOf(chestItem),
+                        filteredMuscles = listOf(chestItem),
+                        renderStates = mapOf(
+                            "pec_sternal" to MuscleRenderState(
+                                muscleId = "pec_sternal",
+                                exposureBand = ExposureBand.HIGH,
+                                dataState = DataAvailabilityState.AVAILABLE
+                            )
+                        ),
+                        bilateralBands = mapOf(
+                            "pec_sternal" to BilateralExposureBands(ExposureBand.HIGH, ExposureBand.HIGH)
+                        ),
+                        totalCompletedSessions = 1,
+                        totalContributingWorkingSets = 4
+                    ),
+                    onSelectPreset = {},
+                    onSelectCustomRange = { _, _ -> },
+                    onSelectHeatmapScaleMode = {},
+                    onSelectViewMode = {},
+                    onSelectSideFilter = {},
+                    onSelectLayerFilter = {},
+                    onToggleIsolateSelected = {},
+                    onApplyCameraPreset = {},
+                    onSelectMuscle = {},
+                    onOpenDetailSheet = {},
+                    onDismissDetailSheet = {},
+                    onSearchQueryChange = {},
+                    onSelectMuscleGroupFilter = {},
+                    onRenderSourceChanged = {},
+                    onBindingReport = {},
+                    on3dUnavailable = {},
+                    onOpenExerciseDetail = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("ESTIMATED TRAINING EXPOSURE SCALE").assertIsDisplayed()
+        composeRule.onNodeWithTag("anatomy_2d_front").assertIsDisplayed()
+        composeRule.onNodeWithTag("anatomy_2d_back").assertIsDisplayed()
+        composeRule.onNodeWithText("Mid/lower chest").assertIsDisplayed()
+    }
+
+    @Test
+    fun musclesScreenDetailSheetDisplaysDisclosureAndContributors() {
+        val range = AnalyticsDateRange(DateRangePreset.WEEK, "2026-12-05", "2026-12-11")
+        val deepItem = sampleMuscleItem(
+            id = "rotator_cuff",
+            name = "Rotator Cuff Complex",
+            commonName = "Deep shoulder stabilizers",
+            isVisibleIn3D = false,
+            depthLayer = MuscleDepthLayer.DEEP,
+            band = ExposureBand.LOW,
+            score = 1.5
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                MusclesScreen(
+                    uiState = MusclesUiState(
+                        isLoading = false,
+                        selectedRange = range,
+                        viewMode = AnatomyViewMode.TWO_D,
+                        renderSource = AnatomyRenderSource.FALLBACK_2D,
+                        selectedMuscleId = "rotator_cuff",
+                        isDetailSheetOpen = true,
+                        selectedMuscleDetail = deepItem,
+                        allMuscles = listOf(deepItem),
+                        filteredMuscles = listOf(deepItem),
+                        nonVisualizedIn3dMuscles = listOf(deepItem),
+                        totalCompletedSessions = 1,
+                        totalContributingWorkingSets = 4
+                    ),
+                    onSelectPreset = {},
+                    onSelectCustomRange = { _, _ -> },
+                    onSelectHeatmapScaleMode = {},
+                    onSelectViewMode = {},
+                    onSelectSideFilter = {},
+                    onSelectLayerFilter = {},
+                    onToggleIsolateSelected = {},
+                    onApplyCameraPreset = {},
+                    onSelectMuscle = {},
+                    onOpenDetailSheet = {},
+                    onDismissDetailSheet = {},
+                    onSearchQueryChange = {},
+                    onSelectMuscleGroupFilter = {},
+                    onRenderSourceChanged = {},
+                    onBindingReport = {},
+                    on3dUnavailable = {},
+                    onOpenExerciseDetail = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("ESTIMATED TRAINING EXPOSURE").assertIsDisplayed()
+        composeRule.onNodeWithText("Deep shoulder stabilizers").assertIsDisplayed()
+        composeRule.onNodeWithText("Barbell Bench Press").assertIsDisplayed()
+        composeRule.onNodeWithText("Not separately visualized in 3D").assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsScreenDisplaysBackupActionsAndValidPreviewDialog() {
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                SettingsScreen(
+                    uiState = SettingsUiState(
+                        catalogueStatus = CatalogueStatus("1.0.0-pilot", 26, 44, 1000L),
+                        importPreview = BackupPreview(
+                            format = "kynetic-backup",
+                            schemaVersion = 1,
+                            appVersion = "1.0.0",
+                            catalogueVersion = "1.0.0-pilot",
+                            exportedAtEpochMillis = 1_765_000_000_000L,
+                            exportedAtIso = "2026-12-11T00:00:00Z",
+                            sessionCount = 4,
+                            entryCount = 12,
+                            setCount = 36,
+                            segmentCount = 40,
+                            customExerciseCount = 2,
+                            overrideCount = 1,
+                            customMappingCount = 3,
+                            favoriteCount = 5,
+                            exerciseStateCount = 6,
+                            userTagCount = 4
+                        ),
+                        selectedImportMode = ImportMode.MERGE
+                    ),
+                    onWeightUnitSelected = {},
+                    onThemeModeSelected = {},
+                    onIncludeWarmupsChanged = {},
+                    onHeatmapScaleModeSelected = {},
+                    onSaveBodyweightKg = {},
+                    onExportBackupClick = {},
+                    onCopyBackupJsonClick = {},
+                    onImportBackupFileClick = {},
+                    onOpenPasteJsonDialog = {},
+                    onPasteJsonChange = {},
+                    onAnalyzePastedJson = {},
+                    onDismissPasteJsonDialog = {},
+                    onImportModeSelected = {},
+                    onConfirmImportClick = {},
+                    onDismissImportPreview = {},
+                    onConfirmReplaceAndImport = {},
+                    onDismissReplaceConfirm = {},
+                    onRestoreRecoverySnapshot = {},
+                    onRequestResetUserData = {},
+                    onConfirmResetUserData = {},
+                    onDismissResetUserData = {},
+                    onDismissFeedback = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Export full backup (.kynetic.json)").assertIsDisplayed()
+        composeRule.onNodeWithText("Backup import preview").assertIsDisplayed()
+        composeRule.onNodeWithText("Workouts").assertIsDisplayed()
+        composeRule.onNodeWithText("Conflict policy").assertIsDisplayed()
+        composeRule.onNodeWithText("Merge").assertIsDisplayed()
+        composeRule.onNodeWithText("Replace User Data").assertIsDisplayed()
+    }
+
+    @Test
+    fun settingsScreenDisplaysLastExportDateAndLicencesDialog() {
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                SettingsScreen(
+                    uiState = SettingsUiState(
+                        catalogueStatus = CatalogueStatus("1.0.0", 65, 44, 1000L),
+                        lastBackupDateIso = "2026-12-10",
+                        showLicencesDialog = true
+                    ),
+                    onWeightUnitSelected = {},
+                    onThemeModeSelected = {},
+                    onIncludeWarmupsChanged = {},
+                    onHeatmapScaleModeSelected = {},
+                    onSaveBodyweightKg = {},
+                    onExportBackupClick = {},
+                    onCopyBackupJsonClick = {},
+                    onImportBackupFileClick = {},
+                    onOpenPasteJsonDialog = {},
+                    onPasteJsonChange = {},
+                    onAnalyzePastedJson = {},
+                    onDismissPasteJsonDialog = {},
+                    onImportModeSelected = {},
+                    onConfirmImportClick = {},
+                    onDismissImportPreview = {},
+                    onConfirmReplaceAndImport = {},
+                    onDismissReplaceConfirm = {},
+                    onRestoreRecoverySnapshot = {},
+                    onRequestResetUserData = {},
+                    onConfirmResetUserData = {},
+                    onDismissResetUserData = {},
+                    onDismissFeedback = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Last local export: 2026-12-10").assertIsDisplayed()
+        composeRule.onNodeWithText("Open-source & 3D asset notices").assertIsDisplayed()
+        composeRule.onNodeWithText("Anatomy & 3D Asset Provenance").assertIsDisplayed()
+    }
+
+    @Test
+    fun customExerciseEditorDisplaysOverrideBannerAndMuscles() {
+        val pecMuscle = Muscle(
+            id = "pec_sternal",
+            parentId = null,
+            bodyRegionId = "upper_body",
+            muscleGroupId = "chest",
+            name = "Pectoralis Major (Sternal)",
+            commonName = "Mid Chest",
+            anatomicalLevel = AnatomicalLevel.HEAD,
+            sideMode = MuscleSideMode.LEFT_RIGHT_SPECIFIC,
+            depthLayer = MuscleDepthLayer.SUPERFICIAL,
+            description = "",
+            functionTags = emptyList(),
+            isVisibleIn3D = true,
+            meshNodeIds = listOf("muscle.pec_sternal.left"),
+            source = "pilot",
+            confidenceNotes = "",
+            revision = 1
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                CustomExerciseEditorScreen(
+                    uiState = CustomExerciseEditorUiState(
+                        isLoading = false,
+                        isOverrideMode = true,
+                        editingExerciseId = "barbell_bench_press",
+                        hasActiveOverride = true,
+                        name = "Barbell Bench Press",
+                        mappings = listOf(
+                            EditableMappingItem(
+                                muscle = pecMuscle,
+                                contributionLevel = ContributionLevel.PRIME_MOVER,
+                                confidence = ConfidenceLevel.HIGH,
+                                rationale = "Primary mover."
+                            )
+                        )
+                    ),
+                    onNameChange = {},
+                    onAliasesChange = {},
+                    onDescriptionChange = {},
+                    onInstructionsChange = {},
+                    onFormMistakesChange = {},
+                    onSafetyNotesChange = {},
+                    onTagsChange = {},
+                    onOverrideNotesChange = {},
+                    onToggleEquipment = {},
+                    onToggleMovementPattern = {},
+                    onToggleCategory = {},
+                    onDifficultySelected = {},
+                    onUnilateralModeSelected = {},
+                    onBodyweightChanged = {},
+                    onTimedChanged = {},
+                    onOpenMusclePicker = {},
+                    onDismissMusclePicker = {},
+                    onMuscleSearchChange = {},
+                    onAddMuscleMapping = { _, _ -> },
+                    onMappingLevelChanged = { _, _ -> },
+                    onMappingConfidenceChanged = { _, _ -> },
+                    onMappingRationaleChanged = { _, _ -> },
+                    onRemoveMuscleMapping = {},
+                    onSave = {},
+                    onResetOverridesAndMappings = {},
+                    onCancel = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText(
+            "Non-destructive built-in override: bundled catalogue assets stay untouched and your overrides & custom mappings are preserved across updates and backups."
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Muscle contribution mappings (1)").assertIsDisplayed()
+        composeRule.onNodeWithText("Mid Chest").assertIsDisplayed()
+        composeRule.onNodeWithText("Save override").assertIsDisplayed()
+    }
+
+    private fun sampleMuscleItem(
+        id: String,
+        name: String,
+        commonName: String,
+        isVisibleIn3D: Boolean,
+        depthLayer: MuscleDepthLayer,
+        band: ExposureBand,
+        score: Double
+    ): MuscleMapListItem {
+        val muscle = Muscle(
+            id = id,
+            parentId = null,
+            bodyRegionId = "upper_body",
+            muscleGroupId = "chest",
+            name = name,
+            commonName = commonName,
+            anatomicalLevel = AnatomicalLevel.REGION,
+            sideMode = MuscleSideMode.BILATERAL,
+            depthLayer = depthLayer,
+            description = "Anatomical description.",
+            functionTags = emptyList(),
+            isVisibleIn3D = isVisibleIn3D,
+            meshNodeIds = if (isVisibleIn3D) listOf("muscle.$id.left", "muscle.$id.right") else emptyList(),
+            source = "pilot",
+            confidenceNotes = "Reviewed mapping.",
+            revision = 1
+        )
+        return MuscleMapListItem(
+            muscle = muscle,
+            muscleGroupName = "Chest",
+            bodyRegionName = "Upper Body",
+            exposureBand = band,
+            rawExposureScore = score,
+            leftExposureScore = score,
+            rightExposureScore = score,
+            leftExposureBand = band,
+            rightExposureBand = band,
+            contributingSetCount = 4,
+            contributingSessionCount = 1,
+            previousExposureBand = ExposureBand.NONE,
+            previousExposureScore = 0.0,
+            contributingExercises = listOf(
+                MuscleExerciseContributionSummary(
+                    exerciseId = "barbell_bench_press",
+                    exerciseName = "Barbell Bench Press",
+                    variantId = null,
+                    variantName = null,
+                    contributionLevel = ContributionLevel.PRIME_MOVER,
+                    confidence = ConfidenceLevel.HIGH,
+                    contributingSetCount = 4,
+                    contributingSessionCount = 1,
+                    exposureScore = score
+                )
+            ),
+            dataState = if (isVisibleIn3D) DataAvailabilityState.AVAILABLE else DataAvailabilityState.NOT_SEPARATELY_VISUALIZED,
+            highestConfidence = ConfidenceLevel.HIGH
+        )
     }
 
     private fun sampleExercise() = Exercise(

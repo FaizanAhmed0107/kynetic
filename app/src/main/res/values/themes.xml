@@ -1,3 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Kynetic" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Kynetic" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/kynetic_light_bg</item>
+    </style>
 </resources>

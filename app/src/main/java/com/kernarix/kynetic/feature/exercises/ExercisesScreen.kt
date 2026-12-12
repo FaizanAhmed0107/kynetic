@@ -16,10 +16,12 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -49,6 +51,7 @@ import com.kernarix.kynetic.core.model.ExerciseSortOrder
 @Composable
 fun ExercisesRoute(
     onExerciseClick: (String) -> Unit,
+    onCreateExerciseClick: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ExercisesViewModel = hiltViewModel()
 ) {
@@ -65,6 +68,10 @@ fun ExercisesRoute(
         onToggleFavorite = viewModel::onToggleFavorite,
         onRetrySeed = viewModel::onRetrySeed,
         onExerciseClick = onExerciseClick,
+        onCreateExerciseClick = onCreateExerciseClick,
+        onToggleCustomOnly = viewModel::onToggleCustomOnly,
+        onToggleIncludeArchived = viewModel::onToggleIncludeArchived,
+        onTagSelected = viewModel::onTagSelected,
         modifier = modifier
     )
 }
@@ -83,7 +90,11 @@ fun ExercisesScreen(
     onToggleFavorite: (String) -> Unit,
     onRetrySeed: () -> Unit,
     onExerciseClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCreateExerciseClick: () -> Unit = {},
+    onToggleCustomOnly: () -> Unit = {},
+    onToggleIncludeArchived: () -> Unit = {},
+    onTagSelected: (String?) -> Unit = {}
 ) {
     var filtersExpanded by rememberSaveable { mutableStateOf(false) }
 
@@ -98,7 +109,7 @@ fun ExercisesScreen(
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("Search name, alias, muscle, equipment...") },
+            placeholder = { Text("Search name, alias, tag, muscle, equipment...") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Outlined.Search,
@@ -121,6 +132,18 @@ fun ExercisesScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            item {
+                AssistChip(
+                    onClick = onCreateExerciseClick,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Add,
+                            contentDescription = null
+                        )
+                    },
+                    label = { Text("New exercise") }
+                )
+            }
             item {
                 FilterChip(
                     selected = filtersExpanded || uiState.activeFilterCount > 0,
@@ -148,6 +171,13 @@ fun ExercisesScreen(
                         )
                     },
                     label = { Text("Favorites") }
+                )
+            }
+            item {
+                FilterChip(
+                    selected = uiState.query.customOnly,
+                    onClick = onToggleCustomOnly,
+                    label = { Text("Custom") }
                 )
             }
             item {
@@ -184,6 +214,47 @@ fun ExercisesScreen(
                     modifier = Modifier.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    Text(
+                        text = "CATALOGUE SCOPE",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = KyneticTheme.extended.secondaryText
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        FilterChip(
+                            selected = uiState.query.customOnly,
+                            onClick = onToggleCustomOnly,
+                            label = { Text("Custom only") }
+                        )
+                        FilterChip(
+                            selected = uiState.query.includeArchivedCustom,
+                            onClick = onToggleIncludeArchived,
+                            label = { Text("Show archived") }
+                        )
+                    }
+
+                    if (uiState.filterOptions.userTags.isNotEmpty()) {
+                        Text(
+                            text = "PERSONAL TAGS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = KyneticTheme.extended.secondaryText
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            uiState.filterOptions.userTags.forEach { tag ->
+                                FilterChip(
+                                    selected = uiState.query.tag.equals(tag, ignoreCase = true),
+                                    onClick = { onTagSelected(tag) },
+                                    label = { Text("#$tag") }
+                                )
+                            }
+                        }
+                    }
+
                     if (uiState.filterOptions.muscleGroups.isNotEmpty()) {
                         Text(
                             text = "MUSCLE GROUP",
@@ -280,7 +351,7 @@ fun ExercisesScreen(
             if (uiState.exercises.isEmpty()) {
                 EmptyState(
                     title = "No matching exercises",
-                    description = "Try clearing one or more filters or searching by a common alias, muscle, or equipment name.",
+                    description = "Try clearing one or more filters or creating a custom exercise.",
                     actionLabel = "Clear filters",
                     onActionClick = onClearFilters
                 )
@@ -303,7 +374,11 @@ fun ExercisesScreen(
                             movementPatternNames = item.movementPatternNames,
                             isFavorite = item.isFavorite,
                             onFavoriteClick = { onToggleFavorite(item.exercise.id) },
-                            onClick = { onExerciseClick(item.exercise.id) }
+                            onClick = { onExerciseClick(item.exercise.id) },
+                            isCustom = item.exercise.isCustom,
+                            hasOverride = item.exercise.hasOverride,
+                            isArchived = item.exercise.isArchived,
+                            userTags = item.exercise.userTags
                         )
                     }
                 }

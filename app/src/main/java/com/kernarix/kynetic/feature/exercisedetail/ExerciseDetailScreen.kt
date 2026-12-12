@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,16 +19,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -47,6 +52,8 @@ import com.kernarix.kynetic.core.model.MappingSource
 
 @Composable
 fun ExerciseDetailRoute(
+    onEditExercise: (exerciseId: String, isOverrideMode: Boolean) -> Unit = { _, _ -> },
+    onDuplicateExercise: (sourceExerciseId: String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ExerciseDetailViewModel = hiltViewModel()
 ) {
@@ -57,6 +64,20 @@ fun ExerciseDetailRoute(
         onToggleFavorite = viewModel::onToggleFavorite,
         onNotesDraftChange = viewModel::onNotesDraftChange,
         onSaveNotes = viewModel::onSaveNotes,
+        onEditOrOverrideClick = {
+            val detail = uiState.detail ?: return@ExerciseDetailScreen
+            onEditExercise(detail.exercise.id, !detail.exercise.isCustom)
+        },
+        onDuplicateAndCustomizeClick = {
+            val detail = uiState.detail ?: return@ExerciseDetailScreen
+            onDuplicateExercise(detail.exercise.id)
+        },
+        onResetOverrideClick = viewModel::onResetBuiltInOverrides,
+        onToggleArchiveClick = viewModel::onToggleArchive,
+        onNewTagInputChange = viewModel::onNewTagInputChange,
+        onAddTag = viewModel::onAddTag,
+        onRemoveTag = viewModel::onRemoveTag,
+        onDismissActionMessage = viewModel::onDismissActionMessage,
         modifier = modifier
     )
 }
@@ -69,7 +90,15 @@ fun ExerciseDetailScreen(
     onToggleFavorite: () -> Unit,
     onNotesDraftChange: (String) -> Unit,
     onSaveNotes: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onEditOrOverrideClick: () -> Unit = {},
+    onDuplicateAndCustomizeClick: () -> Unit = {},
+    onResetOverrideClick: () -> Unit = {},
+    onToggleArchiveClick: () -> Unit = {},
+    onNewTagInputChange: (String) -> Unit = {},
+    onAddTag: () -> Unit = {},
+    onRemoveTag: (String) -> Unit = {},
+    onDismissActionMessage: () -> Unit = {}
 ) {
     if (uiState.isLoading) {
         Box(
@@ -105,6 +134,30 @@ fun ExerciseDetailScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        uiState.actionMessage?.let { message ->
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = onDismissActionMessage) {
+                        Text("OK")
+                    }
+                }
+            }
+        }
+
         // Overview header card
         Surface(
             modifier = Modifier.fillMaxWidth(),
@@ -159,16 +212,30 @@ fun ExerciseDetailScreen(
                     }
                 }
 
-                Text(
-                    text = exercise.description,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+                if (exercise.description.isNotBlank()) {
+                    Text(
+                        text = exercise.description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
 
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    if (exercise.isCustom) {
+                        KyneticTagChip(label = "Custom exercise", emphasized = true)
+                    }
+                    if (exercise.hasOverride) {
+                        KyneticTagChip(label = "User override active", emphasized = true)
+                    }
+                    if (detail.hasCustomMappings && !exercise.isCustom) {
+                        KyneticTagChip(label = "Custom muscle mapping", emphasized = true)
+                    }
+                    if (exercise.isArchived) {
+                        KyneticTagChip(label = "Archived")
+                    }
                     detail.equipment.forEach { eq ->
                         KyneticTagChip(label = eq.name, emphasized = true)
                     }
@@ -191,6 +258,115 @@ fun ExerciseDetailScreen(
                     }
                     if (exercise.isTimed) {
                         KyneticTagChip(label = "Timed")
+                    }
+                }
+
+                detail.override?.customNotes?.takeIf { it.isNotBlank() }?.let { overrideNote ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(6.dp),
+                        color = KyneticTheme.extended.elevatedSurface,
+                        border = BorderStroke(1.dp, KyneticTheme.extended.hairlineBorder)
+                    ) {
+                        Text(
+                            text = "Override note: $overrideNote",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Custom / override management actions
+        SectionHeader(title = "Catalogue customization")
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedButton(
+                onClick = onEditOrOverrideClick,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text(
+                    if (exercise.isCustom) "Edit custom exercise"
+                    else "Override / edit mappings"
+                )
+            }
+            OutlinedButton(
+                onClick = onDuplicateAndCustomizeClick,
+                modifier = Modifier.heightIn(min = 48.dp)
+            ) {
+                Text("Duplicate & customize")
+            }
+            if (!exercise.isCustom && (detail.override != null || detail.hasCustomMappings)) {
+                OutlinedButton(
+                    onClick = onResetOverrideClick,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Reset built-in overrides")
+                }
+            }
+            if (exercise.isCustom) {
+                OutlinedButton(
+                    onClick = onToggleArchiveClick,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(if (exercise.isArchived) "Restore exercise" else "Archive exercise")
+                }
+            }
+        }
+
+        // Personal tags
+        SectionHeader(title = "Personal tags")
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, KyneticTheme.extended.hairlineBorder)
+        ) {
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (detail.userTags.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        detail.userTags.forEach { tag ->
+                            InputChip(
+                                selected = true,
+                                onClick = { onRemoveTag(tag) },
+                                label = { Text("#$tag") },
+                                trailingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Close,
+                                        contentDescription = "Remove tag $tag"
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = uiState.newTagInput,
+                        onValueChange = onNewTagInputChange,
+                        modifier = Modifier.weight(1f),
+                        singleLine = true,
+                        placeholder = { Text("Add tag (e.g. Push A, Hypertrophy)") }
+                    )
+                    OutlinedButton(
+                        onClick = onAddTag,
+                        enabled = uiState.newTagInput.isNotBlank(),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Text("Add")
                     }
                 }
             }
@@ -311,33 +487,35 @@ fun ExerciseDetailScreen(
         }
 
         // Execution instructions
-        SectionHeader(title = "Execution instructions")
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, KyneticTheme.extended.hairlineBorder)
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        if (exercise.instructions.isNotEmpty()) {
+            SectionHeader(title = "Execution instructions")
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(8.dp),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, KyneticTheme.extended.hairlineBorder)
             ) {
-                exercise.instructions.forEachIndexed { index, step ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text(
-                            text = "${index + 1}.",
-                            style = KyneticNumericTextStyles.metricSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = step,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    exercise.instructions.forEachIndexed { index, step ->
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                text = "${index + 1}.",
+                                style = KyneticNumericTextStyles.metricSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Text(
+                                text = step,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
@@ -475,11 +653,13 @@ private fun ContributionGroupSection(
                             }
                         }
 
-                        Text(
-                            text = item.mapping.rationale,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        if (item.mapping.rationale.isNotBlank()) {
+                            Text(
+                                text = item.mapping.rationale,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
 
                         if (item.mapping.conditions.isNotEmpty()) {
                             Text(

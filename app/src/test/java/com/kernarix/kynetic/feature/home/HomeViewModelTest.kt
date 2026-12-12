@@ -4,12 +4,14 @@ import app.cash.turbine.test
 import com.kernarix.kynetic.core.common.TimeProvider
 import com.kernarix.kynetic.core.domain.CatalogueSeeder
 import com.kernarix.kynetic.core.domain.CatalogueStatusRepository
+import com.kernarix.kynetic.core.domain.LocalAppStateRepository
 import com.kernarix.kynetic.core.domain.UserPreferencesRepository
 import com.kernarix.kynetic.core.domain.WorkoutRepository
 import com.kernarix.kynetic.core.model.CatalogueStatus
 import com.kernarix.kynetic.core.model.ExecutionSide
 import com.kernarix.kynetic.core.model.HeatmapScaleMode
 import com.kernarix.kynetic.core.model.LoadKind
+import com.kernarix.kynetic.core.model.LocalAppState
 import com.kernarix.kynetic.core.model.PerformedSet
 import com.kernarix.kynetic.core.model.PreviousExercisePerformance
 import com.kernarix.kynetic.core.model.SetSegment
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -34,6 +37,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -57,17 +61,18 @@ class HomeViewModelTest {
         val statusRepo = FakeCatalogueStatusRepository()
         val prefsRepo = FakeUserPreferencesRepository()
         val workoutRepo = FakeWorkoutRepository()
+        val localStateRepo = FakeLocalAppStateRepository()
         val seeder = FakeCatalogueSeeder(statusRepo)
         val timeProvider = FakeTimeProvider()
 
-        val viewModel = HomeViewModel(statusRepo, prefsRepo, workoutRepo, seeder, timeProvider)
+        val viewModel = HomeViewModel(statusRepo, prefsRepo, workoutRepo, localStateRepo, seeder, timeProvider)
 
         viewModel.uiState.test {
             val initial = awaitItem()
             assertEquals(true, initial.isLoading)
 
-            testDispatcher.scheduler.advanceUntilIdle()
-            val loaded = awaitItem()
+            advanceUntilIdle()
+            val loaded = expectMostRecentItem()
             assertFalse(loaded.isLoading)
             assertEquals("2026-12-11", loaded.todayLocalDateIso)
             assertEquals("1.0.0-pilot", loaded.catalogueStatus?.catalogueVersion)
@@ -78,11 +83,41 @@ class HomeViewModelTest {
             assertEquals(1, loaded.recentSessions.size)
             assertNotNull(loaded.activeSessionSummary)
             assertEquals("Upper A", loaded.activeSessionSummary?.name)
+            assertTrue(loaded.showOnboarding)
+            assertTrue(loaded.showBackupReminder)
+
+            viewModel.onCompleteOnboarding()
+            advanceUntilIdle()
+            val afterOnboarding = expectMostRecentItem()
+            assertFalse(afterOnboarding.showOnboarding)
+            assertTrue(afterOnboarding.showBackupReminder)
+
+            viewModel.onDismissBackupReminder()
+            advanceUntilIdle()
+            val afterDismissReminder = expectMostRecentItem()
+            assertFalse(afterDismissReminder.showBackupReminder)
 
             prefsRepo.setWeightUnit(WeightUnit.LB)
-            testDispatcher.scheduler.advanceUntilIdle()
-            val updated = awaitItem()
+            advanceUntilIdle()
+            val updated = expectMostRecentItem()
             assertEquals(WeightUnit.LB, updated.preferences.weightUnit)
+        }
+    }
+
+    private class FakeLocalAppStateRepository : LocalAppStateRepository {
+        private val flow = MutableStateFlow(LocalAppState())
+        override val state: Flow<LocalAppState> = flow
+        override suspend fun setOnboardingCompleted(completed: Boolean) {
+            flow.value = flow.value.copy(hasCompletedOnboarding = completed)
+        }
+        override suspend fun recordBackupExported(epochMillis: Long) {
+            flow.value = flow.value.copy(
+                lastBackupEpochMillis = epochMillis,
+                backupReminderDismissedAtEpochMillis = null
+            )
+        }
+        override suspend fun dismissBackupReminder(epochMillis: Long) {
+            flow.value = flow.value.copy(backupReminderDismissedAtEpochMillis = epochMillis)
         }
     }
 
@@ -130,6 +165,9 @@ class HomeViewModelTest {
         }
         override suspend fun setUserBodyweightKg(bodyweightKg: Double?) {
             prefs.value = prefs.value.copy(userBodyweightKg = bodyweightKg)
+        }
+        override suspend fun replacePreferences(preferences: UserPreferences) {
+            prefs.value = preferences
         }
     }
 

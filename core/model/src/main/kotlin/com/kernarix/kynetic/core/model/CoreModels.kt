@@ -75,3 +75,9 @@ data class MuscleRenderState(
     val dataState: DataAvailabilityState = DataAvailabilityState.ZERO_LOGGED_EXPOSURE,
     val confidenceLevel: ConfidenceLevel? = null
 )
+
+data class LocalAppState(
+    val hasCompletedOnboarding: Boolean = false,
+    val lastBackupEpochMillis: Long? = null,
+    val backupReminderDismissedAtEpochMillis: Long? = null
+)
