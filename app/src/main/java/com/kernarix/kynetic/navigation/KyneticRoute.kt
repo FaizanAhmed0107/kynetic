@@ -29,6 +29,9 @@ sealed interface KyneticRoute {
     data object Muscles : KyneticRoute
 
     @Serializable
+    data object Performance : KyneticRoute
+
+    @Serializable
     data object History : KyneticRoute
 
     @Serializable

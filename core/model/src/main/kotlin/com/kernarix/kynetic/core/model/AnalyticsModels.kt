@@ -107,3 +107,116 @@ data class ExercisePersonalRecords(
     val hasMixedVariants: Boolean,
     val trendPoints: List<ExerciseTrendPoint>
 )
+
+enum class PerformanceTimeframe {
+    SEVEN_DAYS,
+    THIRTY_DAYS,
+    NINETY_DAYS,
+    ALL_TIME
+}
+
+enum class TrainingTrendMetric {
+    VOLUME,
+    WORKING_SETS,
+    REPS
+}
+
+enum class ExerciseProgressMetric {
+    ESTIMATED_ONE_RM,
+    MAX_LOAD,
+    SESSION_VOLUME,
+    TOTAL_REPS
+}
+
+data class PerformanceTimelineBucket(
+    val label: String,
+    val startDateIso: String,
+    val endDateIso: String,
+    val sessionCount: Int,
+    val externalVolumeKg: Double,
+    val workingSetCount: Int,
+    val totalReps: Int
+)
+
+data class ExerciseSessionMetricPoint(
+    val sessionId: String,
+    val localDateIso: String,
+    val startedAtEpochMillis: Long,
+    val variantId: String?,
+    val variantName: String?,
+    val estimatedOneRmKg: Double?,
+    val maxLoadKg: Double?,
+    val externalVolumeKg: Double,
+    val totalReps: Int,
+    val completedWorkingSets: Int,
+    val bestRepsAtMaxLoad: Int?
+)
+
+data class ExerciseMetricProgress(
+    val metric: ExerciseProgressMetric,
+    val baselineValue: Double?,
+    val latestValue: Double?,
+    val bestValue: Double?,
+    val bestDateIso: String?,
+    val absoluteDelta: Double?,
+    val percentChange: Double?
+)
+
+data class ExerciseImprovementSummary(
+    val exerciseId: String,
+    val exerciseName: String,
+    val sessionCount: Int,
+    val firstDateIso: String?,
+    val latestDateIso: String?,
+    val hasMixedVariants: Boolean,
+    val primaryMetric: ExerciseProgressMetric,
+    val primaryPercentChange: Double?,
+    val estimatedOneRmProgress: ExerciseMetricProgress,
+    val maxLoadProgress: ExerciseMetricProgress,
+    val volumeProgress: ExerciseMetricProgress,
+    val repsProgress: ExerciseMetricProgress,
+    val points: List<ExerciseSessionMetricPoint>
+)
+
+data class MuscleProgressSummary(
+    val muscleId: String,
+    val displayName: String,
+    val anatomicalName: String,
+    val currentExposureScore: Double,
+    val previousExposureScore: Double,
+    val percentChange: Double?,
+    val currentSetCount: Int,
+    val previousSetCount: Int
+)
+
+data class PerformanceSummaryStats(
+    val timeframe: PerformanceTimeframe,
+    val currentRange: AnalyticsDateRange,
+    val comparisonRange: AnalyticsDateRange?,
+    val comparisonLabel: String,
+    val sessionCount: Int,
+    val previousSessionCount: Int,
+    val sessionCountPercentChange: Double?,
+    val trainingDaysCount: Int,
+    val previousTrainingDaysCount: Int,
+    val workingSetCount: Int,
+    val previousWorkingSetCount: Int,
+    val workingSetPercentChange: Double?,
+    val totalReps: Int,
+    val previousTotalReps: Int,
+    val totalRepsPercentChange: Double?,
+    val externalVolumeKg: Double,
+    val previousExternalVolumeKg: Double,
+    val volumePercentChange: Double?,
+    val avgStrengthPercentChange: Double?,
+    val strengthTrackedExerciseCount: Int,
+    val hasNonExternalSegments: Boolean,
+    val totalCompletedSessionsAllTime: Int
+)
+
+data class PerformanceReport(
+    val summary: PerformanceSummaryStats,
+    val timelineBuckets: List<PerformanceTimelineBucket>,
+    val exerciseImprovements: List<ExerciseImprovementSummary>,
+    val muscleProgress: List<MuscleProgressSummary>
+)

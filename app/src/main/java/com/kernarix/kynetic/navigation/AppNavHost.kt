@@ -5,7 +5,9 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ListAlt
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.filled.AccessibilityNew
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.History
@@ -34,6 +36,7 @@ import com.kernarix.kynetic.feature.history.HistoryRoute
 import com.kernarix.kynetic.feature.history.HistorySessionDetailRoute
 import com.kernarix.kynetic.feature.home.HomeRoute
 import com.kernarix.kynetic.feature.muscles.MusclesRoute
+import com.kernarix.kynetic.feature.performance.PerformanceRoute
 import com.kernarix.kynetic.feature.settings.SettingsRoute
 import com.kernarix.kynetic.feature.workout.WorkoutRoute
 
@@ -63,6 +66,12 @@ private val TopLevelItems = listOf(
         selectedIcon = Icons.Filled.AccessibilityNew
     ),
     KyneticNavItem(
+        id = "performance",
+        label = "Progress",
+        icon = Icons.AutoMirrored.Outlined.ShowChart,
+        selectedIcon = Icons.AutoMirrored.Filled.ShowChart
+    ),
+    KyneticNavItem(
         id = "history",
         label = "History",
         icon = Icons.Outlined.History,
@@ -81,6 +90,7 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
         currentDestination?.hasRoute<KyneticRoute.Workout>() == true -> "workout"
         currentDestination?.hasRoute<KyneticRoute.Exercises>() == true -> "exercises"
         currentDestination?.hasRoute<KyneticRoute.Muscles>() == true -> "muscles"
+        currentDestination?.hasRoute<KyneticRoute.Performance>() == true -> "performance"
         currentDestination?.hasRoute<KyneticRoute.History>() == true -> "history"
         else -> ""
     }
@@ -101,6 +111,7 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
         selectedTabId == "workout" -> "Workout"
         selectedTabId == "exercises" -> "Exercises"
         selectedTabId == "muscles" -> "Muscles"
+        selectedTabId == "performance" -> "Performance"
         selectedTabId == "history" -> "History"
         else -> "Kynetic"
     }
@@ -144,6 +155,7 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
                             "workout" -> KyneticRoute.Workout
                             "exercises" -> KyneticRoute.Exercises
                             "muscles" -> KyneticRoute.Muscles
+                            "performance" -> KyneticRoute.Performance
                             "history" -> KyneticRoute.History
                             else -> KyneticRoute.Home
                         }
@@ -256,6 +268,17 @@ fun KyneticAppShell(modifier: Modifier = Modifier) {
                             launchSingleTop = true
                         }
                     }
+                )
+            }
+            composable<KyneticRoute.Performance> {
+                PerformanceRoute(
+                    onStartWorkoutClick = { navigateTopLevel(KyneticRoute.Workout) },
+                    onOpenExerciseDetail = { exerciseId ->
+                        navController.navigate(KyneticRoute.ExerciseDetail(exerciseId)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenMusclesClick = { navigateTopLevel(KyneticRoute.Muscles) }
                 )
             }
             composable<KyneticRoute.History> {

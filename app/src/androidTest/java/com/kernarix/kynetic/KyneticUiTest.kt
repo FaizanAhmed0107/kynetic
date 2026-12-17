@@ -31,9 +31,13 @@ import com.kernarix.kynetic.core.model.Equipment
 import com.kernarix.kynetic.core.model.Exercise
 import com.kernarix.kynetic.core.model.ExerciseDetail
 import com.kernarix.kynetic.core.model.ExerciseDifficulty
+import com.kernarix.kynetic.core.model.ExerciseImprovementSummary
 import com.kernarix.kynetic.core.model.ExerciseListItem
+import com.kernarix.kynetic.core.model.ExerciseMetricProgress
 import com.kernarix.kynetic.core.model.ExerciseMuscleContribution
 import com.kernarix.kynetic.core.model.ExerciseMuscleMapping
+import com.kernarix.kynetic.core.model.ExerciseProgressMetric
+import com.kernarix.kynetic.core.model.ExerciseSessionMetricPoint
 import com.kernarix.kynetic.core.model.ExposureBand
 import com.kernarix.kynetic.core.model.HeatmapScaleMode
 import com.kernarix.kynetic.core.model.ImportMode
@@ -45,6 +49,10 @@ import com.kernarix.kynetic.core.model.MuscleExposureSummary
 import com.kernarix.kynetic.core.model.MuscleGroup
 import com.kernarix.kynetic.core.model.MuscleRenderState
 import com.kernarix.kynetic.core.model.MuscleSideMode
+import com.kernarix.kynetic.core.model.PerformanceReport
+import com.kernarix.kynetic.core.model.PerformanceSummaryStats
+import com.kernarix.kynetic.core.model.PerformanceTimeframe
+import com.kernarix.kynetic.core.model.PerformanceTimelineBucket
 import com.kernarix.kynetic.core.model.PerformedSet
 import com.kernarix.kynetic.core.model.PeriodAnalyticsSummary
 import com.kernarix.kynetic.core.model.PeriodComparison
@@ -53,6 +61,7 @@ import com.kernarix.kynetic.core.model.ReviewStatus
 import com.kernarix.kynetic.core.model.SetSegment
 import com.kernarix.kynetic.core.model.SetType
 import com.kernarix.kynetic.core.model.ThemeMode
+import com.kernarix.kynetic.core.model.TrainingTrendMetric
 import com.kernarix.kynetic.core.model.UnilateralMode
 import com.kernarix.kynetic.core.model.UserPreferences
 import com.kernarix.kynetic.core.model.WeightUnit
@@ -77,6 +86,8 @@ import com.kernarix.kynetic.feature.home.HomeUiState
 import com.kernarix.kynetic.feature.muscles.MuscleMapListItem
 import com.kernarix.kynetic.feature.muscles.MusclesScreen
 import com.kernarix.kynetic.feature.muscles.MusclesUiState
+import com.kernarix.kynetic.feature.performance.PerformanceScreen
+import com.kernarix.kynetic.feature.performance.PerformanceUiState
 import com.kernarix.kynetic.feature.settings.SettingsScreen
 import com.kernarix.kynetic.feature.settings.SettingsUiState
 import com.kernarix.kynetic.feature.workout.RestTimerUiState
@@ -962,6 +973,203 @@ class KyneticUiTest {
         composeRule.onNodeWithText("MUSCLE CONTRIBUTION MAPPINGS (1)").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Mid Chest").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Save override").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun performanceScreenDisplaysPercentImprovementsAndCharts() {
+        val currentRange = AnalyticsDateRange(DateRangePreset.MONTH, "2026-11-12", "2026-12-11")
+        val prevRange = AnalyticsDateRange(DateRangePreset.MONTH, "2026-10-13", "2026-11-11")
+        val benchImprovement = ExerciseImprovementSummary(
+            exerciseId = "bench",
+            exerciseName = "Barbell Bench Press",
+            sessionCount = 2,
+            firstDateIso = "2026-11-20",
+            latestDateIso = "2026-12-10",
+            hasMixedVariants = false,
+            primaryMetric = ExerciseProgressMetric.ESTIMATED_ONE_RM,
+            primaryPercentChange = 15.0,
+            estimatedOneRmProgress = ExerciseMetricProgress(
+                metric = ExerciseProgressMetric.ESTIMATED_ONE_RM,
+                baselineValue = 100.0,
+                latestValue = 115.0,
+                bestValue = 115.0,
+                bestDateIso = "2026-12-10",
+                absoluteDelta = 15.0,
+                percentChange = 15.0
+            ),
+            maxLoadProgress = ExerciseMetricProgress(
+                metric = ExerciseProgressMetric.MAX_LOAD,
+                baselineValue = 85.0,
+                latestValue = 95.0,
+                bestValue = 95.0,
+                bestDateIso = "2026-12-10",
+                absoluteDelta = 10.0,
+                percentChange = 11.8
+            ),
+            volumeProgress = ExerciseMetricProgress(
+                metric = ExerciseProgressMetric.SESSION_VOLUME,
+                baselineValue = 1200.0,
+                latestValue = 1500.0,
+                bestValue = 1500.0,
+                bestDateIso = "2026-12-10",
+                absoluteDelta = 300.0,
+                percentChange = 25.0
+            ),
+            repsProgress = ExerciseMetricProgress(
+                metric = ExerciseProgressMetric.TOTAL_REPS,
+                baselineValue = 15.0,
+                latestValue = 18.0,
+                bestValue = 18.0,
+                bestDateIso = "2026-12-10",
+                absoluteDelta = 3.0,
+                percentChange = 20.0
+            ),
+            points = listOf(
+                ExerciseSessionMetricPoint(
+                    sessionId = "s1",
+                    localDateIso = "2026-11-20",
+                    startedAtEpochMillis = 1000L,
+                    variantId = null,
+                    variantName = null,
+                    estimatedOneRmKg = 100.0,
+                    maxLoadKg = 85.0,
+                    externalVolumeKg = 1200.0,
+                    totalReps = 15,
+                    completedWorkingSets = 3,
+                    bestRepsAtMaxLoad = 5
+                ),
+                ExerciseSessionMetricPoint(
+                    sessionId = "s2",
+                    localDateIso = "2026-12-10",
+                    startedAtEpochMillis = 2000L,
+                    variantId = null,
+                    variantName = null,
+                    estimatedOneRmKg = 115.0,
+                    maxLoadKg = 95.0,
+                    externalVolumeKg = 1500.0,
+                    totalReps = 18,
+                    completedWorkingSets = 3,
+                    bestRepsAtMaxLoad = 6
+                )
+            )
+        )
+        val report = PerformanceReport(
+            summary = PerformanceSummaryStats(
+                timeframe = PerformanceTimeframe.THIRTY_DAYS,
+                currentRange = currentRange,
+                comparisonRange = prevRange,
+                comparisonLabel = "vs prior 30d",
+                sessionCount = 4,
+                previousSessionCount = 3,
+                sessionCountPercentChange = 33.3,
+                trainingDaysCount = 4,
+                previousTrainingDaysCount = 3,
+                workingSetCount = 24,
+                previousWorkingSetCount = 20,
+                workingSetPercentChange = 20.0,
+                totalReps = 180,
+                previousTotalReps = 150,
+                totalRepsPercentChange = 20.0,
+                externalVolumeKg = 4500.0,
+                previousExternalVolumeKg = 3600.0,
+                volumePercentChange = 25.0,
+                avgStrengthPercentChange = 15.0,
+                strengthTrackedExerciseCount = 1,
+                hasNonExternalSegments = false,
+                totalCompletedSessionsAllTime = 7
+            ),
+            timelineBuckets = listOf(
+                PerformanceTimelineBucket("11/16", "2026-11-16", "2026-11-22", 2, 2000.0, 10, 80),
+                PerformanceTimelineBucket("12/07", "2026-12-07", "2026-12-11", 2, 2500.0, 14, 100)
+            ),
+            exerciseImprovements = listOf(benchImprovement),
+            muscleProgress = emptyList()
+        )
+
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                PerformanceScreen(
+                    uiState = PerformanceUiState(
+                        isLoading = false,
+                        selectedTimeframe = PerformanceTimeframe.THIRTY_DAYS,
+                        selectedTrainingMetric = TrainingTrendMetric.VOLUME,
+                        selectedExercise = benchImprovement,
+                        selectedExerciseMetric = ExerciseProgressMetric.ESTIMATED_ONE_RM,
+                        weightUnit = WeightUnit.KG,
+                        report = report
+                    ),
+                    onSelectTimeframe = {},
+                    onSelectTrainingMetric = {},
+                    onSelectExercise = {},
+                    onSelectExerciseMetric = {},
+                    onStartWorkoutClick = {},
+                    onOpenExerciseDetail = {},
+                    onOpenMusclesClick = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("PERFORMANCE OVERVIEW").assertIsDisplayed()
+        composeRule.onNodeWithText("4500").assertIsDisplayed()
+        composeRule.onNodeWithText("+15.0%").assertIsDisplayed()
+        composeRule.onNodeWithTag("performance_bar_chart_canvas").assertIsDisplayed()
+        composeRule.onAllNodes(hasScrollToNodeAction()).onFirst()
+            .performScrollToNode(hasText("EXERCISE PROGRESSION"))
+        composeRule.onNodeWithTag("performance_line_chart_canvas").assertIsDisplayed()
+    }
+
+    @Test
+    fun performanceScreenDisplaysEmptyStateWhenNoCompletedWorkouts() {
+        val currentRange = AnalyticsDateRange(DateRangePreset.MONTH, "2026-11-12", "2026-12-11")
+        composeRule.setContent {
+            KyneticTheme(themeMode = ThemeMode.DARK) {
+                PerformanceScreen(
+                    uiState = PerformanceUiState(
+                        isLoading = false,
+                        selectedTimeframe = PerformanceTimeframe.THIRTY_DAYS,
+                        report = PerformanceReport(
+                            summary = PerformanceSummaryStats(
+                                timeframe = PerformanceTimeframe.THIRTY_DAYS,
+                                currentRange = currentRange,
+                                comparisonRange = null,
+                                comparisonLabel = "vs prior 30d",
+                                sessionCount = 0,
+                                previousSessionCount = 0,
+                                sessionCountPercentChange = null,
+                                trainingDaysCount = 0,
+                                previousTrainingDaysCount = 0,
+                                workingSetCount = 0,
+                                previousWorkingSetCount = 0,
+                                workingSetPercentChange = null,
+                                totalReps = 0,
+                                previousTotalReps = 0,
+                                totalRepsPercentChange = null,
+                                externalVolumeKg = 0.0,
+                                previousExternalVolumeKg = 0.0,
+                                volumePercentChange = null,
+                                avgStrengthPercentChange = null,
+                                strengthTrackedExerciseCount = 0,
+                                hasNonExternalSegments = false,
+                                totalCompletedSessionsAllTime = 0
+                            ),
+                            timelineBuckets = emptyList(),
+                            exerciseImprovements = emptyList(),
+                            muscleProgress = emptyList()
+                        )
+                    ),
+                    onSelectTimeframe = {},
+                    onSelectTrainingMetric = {},
+                    onSelectExercise = {},
+                    onSelectExerciseMetric = {},
+                    onStartWorkoutClick = {},
+                    onOpenExerciseDetail = {},
+                    onOpenMusclesClick = {}
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("No performance data yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Start Workout").assertIsDisplayed()
     }
 
     private fun sampleMuscleItem(
