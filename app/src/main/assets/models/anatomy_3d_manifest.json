@@ -1,7 +1,7 @@
 {
   "assetFile": "models/human_muscular_system.glb",
-  "version": "1.0.0-contract",
-  "isPlaceholderContract": true,
+  "version": "1.0.0",
+  "isPlaceholderContract": false,
   "nodes": [
     { "nodeId": "muscle.pec_clavicular.left", "muscleId": "pec_clavicular", "side": "left", "depthLayer": "superficial" },
     { "nodeId": "muscle.pec_clavicular.right", "muscleId": "pec_clavicular", "side": "right", "depthLayer": "superficial" },

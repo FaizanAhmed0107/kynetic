@@ -107,6 +107,44 @@ class AnatomyManifestAndFallbackTest {
     }
 
     @Test
+    fun bundledGlbExistsAndMatchesAllManifestNodes() {
+        val manifest = loadRealManifest()
+        val assets = resolveAppAssetsDir()
+        val glbFile = File(assets, manifest.assetFile)
+        assertTrue("Bundled GLB missing at ${glbFile.absolutePath}", glbFile.exists())
+        assertFalse("Manifest should not remain placeholder once GLB is bundled", manifest.isPlaceholderContract)
+
+        val bytes = glbFile.readBytes()
+        assertTrue("GLB file too small", bytes.size > 1024)
+        // glTF binary header: magic 'glTF' (0x46546C67), version 2
+        val magic = (bytes[0].toInt() and 0xFF) or
+            ((bytes[1].toInt() and 0xFF) shl 8) or
+            ((bytes[2].toInt() and 0xFF) shl 16) or
+            ((bytes[3].toInt() and 0xFF) shl 24)
+        assertEquals(0x46546C67, magic)
+
+        val jsonChunkLen = (bytes[12].toInt() and 0xFF) or
+            ((bytes[13].toInt() and 0xFF) shl 8) or
+            ((bytes[14].toInt() and 0xFF) shl 16) or
+            ((bytes[15].toInt() and 0xFF) shl 24)
+        val jsonText = String(bytes, 20, jsonChunkLen, Charsets.UTF_8)
+        val gltfRoot = Json.parseToJsonElement(jsonText)
+        val nodeNames = gltfRoot
+            .let { it as kotlinx.serialization.json.JsonObject }["nodes"]
+            ?.let { it as kotlinx.serialization.json.JsonArray }
+            ?.mapNotNull { elem ->
+                (elem as? kotlinx.serialization.json.JsonObject)?.get("name")
+                    ?.let { nameElem -> (nameElem as? kotlinx.serialization.json.JsonPrimitive)?.content }
+            }
+            .orEmpty()
+
+        val report = AnatomyManifestParser.bindAvailableSceneNodes(manifest, nodeNames)
+        assertEquals(80, report.boundNodeIds.size)
+        assertTrue("Missing GLB nodes: ${report.missingManifestNodeIds}", report.missingManifestNodeIds.isEmpty())
+        assertTrue("Unmapped muscle.* nodes: ${report.unmappedSceneNodeIds}", report.unmappedSceneNodeIds.isEmpty())
+    }
+
+    @Test
     fun missingSceneNodesReportDiagnosticsWithoutCrashing() {
         val manifest = loadRealManifest()
         val partialSceneNames = manifest.nodes

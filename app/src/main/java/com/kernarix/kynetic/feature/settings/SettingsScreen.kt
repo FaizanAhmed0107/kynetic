@@ -651,7 +651,7 @@ private fun LicencesAndProvenanceDialog(
                     style = MaterialTheme.typography.titleSmall
                 )
                 Text(
-                    text = "Kynetic currently renders its interactive 3D viewport from an original procedural humanoid mesh generator (ProceduralAnatomySpec) bound to anatomy_3d_manifest.json (80 bilateral nodes) alongside a synchronized 2D Canvas map. No external third-party sculpted GLB asset is currently bundled.",
+                    text = "Kynetic bundles an offline segmented 3D human muscular model (models/human_muscular_system.glb) mapped to all 80 bilateral manifest nodes alongside a synchronized 2D Canvas map and procedural 3D fallback. Muscular meshes are derived from Z-Anatomy (Gauthier Kervyn & contributors) and BodyParts3D (DBCLS) under CC BY-SA 4.0 (reoriented, grouped, plane-split into upper/lower lats and abs, and decimated for mobile rendering); the sculpted head context bust is derived from the Lee Perry-Smith head scan under CC BY 3.0.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = KyneticTheme.extended.secondaryText
                 )

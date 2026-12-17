@@ -135,6 +135,18 @@ private data class IndexedMuscleNode(
     val transparentMaterial: MaterialInstance
 )
 
+private data class IndexedContextNode(
+    val nodeName: String,
+    val renderableNode: RenderableNode,
+    val material: MaterialInstance
+)
+
+private fun contextColorForNode(nodeName: String, isDark: Boolean): Color = when (nodeName) {
+    "context.head" -> if (isDark) Color(0xFF20252E) else Color(0xFFC2C9D4)
+    "context.tendons_fascia" -> if (isDark) Color(0xFF3A414D) else Color(0xFFE5E9F0)
+    else -> if (isDark) Color(0xFF1A1E25) else Color(0xFFB4BCC8)
+}
+
 @Composable
 fun Anatomy3dViewport(
     renderStates: Map<String, MuscleRenderState>,
@@ -228,6 +240,7 @@ fun Anatomy3dViewport(
     var sceneViewRef by remember { mutableStateOf<SceneView?>(null) }
     var isLoadingModel by remember { mutableStateOf(true) }
     var indexedNodes by remember { mutableStateOf<List<IndexedMuscleNode>>(emptyList()) }
+    var indexedContextNodes by remember { mutableStateOf<List<IndexedContextNode>>(emptyList()) }
     var managedRootNodes by remember { mutableStateOf<List<Node>>(emptyList()) }
     var managedRenderables by remember { mutableStateOf<List<RenderableNode>>(emptyList()) }
     var managedModelNode by remember { mutableStateOf<ModelNode?>(null) }
@@ -253,6 +266,7 @@ fun Anatomy3dViewport(
                 materials = managedMaterials
             )
             indexedNodes = emptyList()
+            indexedContextNodes = emptyList()
             managedRootNodes = emptyList()
             managedRenderables = emptyList()
             managedModelNode = null
@@ -294,12 +308,14 @@ fun Anatomy3dViewport(
             materials = managedMaterials
         )
         indexedNodes = emptyList()
+        indexedContextNodes = emptyList()
         managedRootNodes = emptyList()
         managedRenderables = emptyList()
         managedModelNode = null
         managedMaterials = emptyList()
 
         val builtNodes = mutableListOf<IndexedMuscleNode>()
+        val builtContextNodes = mutableListOf<IndexedContextNode>()
         val rootChildren = mutableListOf<Node>()
         val createdRenderables = mutableListOf<RenderableNode>()
         val createdMaterials = mutableListOf<MaterialInstance>()
@@ -312,7 +328,12 @@ fun Anatomy3dViewport(
                 autoAnimate = false,
                 scaleToUnits = 1.68f,
                 centerOrigin = Position(0f, 0f, 0f)
-            )
+            ).apply {
+                // Disable whole-model AABB hit-testing so taps resolve directly to individual muscle nodes
+                isTouchable = false
+                isHittable = false
+                collisionShape = null
+            }
             createdModelNode = modelNode
             modelNode.renderableNodes.forEach { renderable ->
                 val nodeName = renderable.name
@@ -333,12 +354,31 @@ fun Anatomy3dViewport(
                         createdMaterials += opaque
                         createdMaterials += transparent
                         renderable.setMaterialInstances(opaque)
+                        renderable.updateCollisionShape()
                         renderable.isTouchable = true
+                        renderable.isHittable = true
                         builtNodes += IndexedMuscleNode(
                             manifestNode = manifestNode,
                             renderableNode = renderable,
                             opaqueMaterial = opaque,
                             transparentMaterial = transparent
+                        )
+                    } else {
+                        val contextMaterial = materialLoader.createColorInstance(
+                            color = contextColorForNode(nodeName, isDark),
+                            metallic = 0.0f,
+                            roughness = if (nodeName == "context.tendons_fascia") 0.65f else 0.75f
+                        )
+                        createdMaterials += contextMaterial
+                        renderable.setMaterialInstances(contextMaterial)
+                        renderable.isTouchable = false
+                        renderable.isHittable = false
+                        renderable.collisionShape = null
+                        renderable.isShadowCaster = false
+                        builtContextNodes += IndexedContextNode(
+                            nodeName = nodeName,
+                            renderableNode = renderable,
+                            material = contextMaterial
                         )
                     }
                 }
@@ -367,6 +407,7 @@ fun Anatomy3dViewport(
         managedMaterials = createdMaterials
         childNodes.addAll(rootChildren)
         indexedNodes = builtNodes
+        indexedContextNodes = builtContextNodes
         onBindingReport(
             AnatomyManifestParser.bindAvailableSceneNodes(
                 manifest = manifest,
@@ -388,6 +429,7 @@ fun Anatomy3dViewport(
     // Update material colors & visibility in-place when exposure/filter/selection state changes
     LaunchedEffect(
         indexedNodes,
+        indexedContextNodes,
         renderStates,
         bilateralBands,
         sideFilter,
@@ -398,6 +440,9 @@ fun Anatomy3dViewport(
         selectionHighlight,
         isDark
     ) {
+        indexedContextNodes.forEach { ctx ->
+            ctx.material.setColor(contextColorForNode(ctx.nodeName, isDark))
+        }
         if (indexedNodes.isEmpty()) return@LaunchedEffect
         indexedNodes.forEach { entry ->
             val appearance = AnatomyVisualStyleResolver.resolveNodeAppearance(
@@ -414,6 +459,7 @@ fun Anatomy3dViewport(
             )
             entry.renderableNode.isVisible = appearance.isVisible
             entry.renderableNode.isTouchable = appearance.isInteractive
+            entry.renderableNode.isHittable = appearance.isInteractive
             if (appearance.isVisible) {
                 if (appearance.alpha >= 0.99f) {
                     entry.opaqueMaterial.setColor(appearance.color.copy(alpha = 1.0f))
