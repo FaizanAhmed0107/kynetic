@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kernarix.kynetic.BuildConfig
 import com.kernarix.kynetic.core.common.UnitConverter
 import com.kernarix.kynetic.core.dataio.BackupFormatSpec
 import com.kernarix.kynetic.core.designsystem.component.ConfirmActionDialog
@@ -438,16 +439,8 @@ fun SettingsScreen(
                 modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                val appContext = LocalContext.current
-                val appVersionName = remember(appContext) {
-                    runCatching {
-                        appContext.packageManager
-                            .getPackageInfo(appContext.packageName, 0)
-                            .versionName
-                    }.getOrNull().orEmpty().ifBlank { "1.0.1" }
-                }
                 Text(
-                    text = "Kynetic v$appVersionName · Backup schema v${BackupFormatSpec.CURRENT_SCHEMA_VERSION} (${BackupFormatSpec.FORMAT_IDENTIFIER})",
+                    text = "Kynetic v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) · Backup schema v${BackupFormatSpec.CURRENT_SCHEMA_VERSION} (${BackupFormatSpec.FORMAT_IDENTIFIER})",
                     style = KyneticNumericTextStyles.metricSmall
                 )
                 uiState.catalogueStatus?.let { status ->

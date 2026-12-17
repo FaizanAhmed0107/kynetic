@@ -5,7 +5,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Offline First](https://img.shields.io/badge/Network-100%25%20Offline-F59E0B)](#privacy--offline-guarantee)
 
-**Kynetic** is a private, 100% offline-first Android gym companion combining fast workout logging, a structured anatomical exercise catalogue, and a 3D/2D estimated muscle-exposure map.
+**Kynetic** is a private, 100% offline-first Android gym companion combining fast workout logging, a structured anatomical exercise catalogue, interactive performance & progression graphs, and a 3D/2D estimated muscle-exposure map.
 
 ---
 
@@ -17,7 +17,7 @@ Pre-built release APKs are published on the [**GitHub Releases**](https://github
 2. Open the APK on your Android device (**Android 10 / API 29 or higher**).
 3. Allow installation from your browser or file manager if prompted.
 
-> **Current version:** `1.0.2` (`versionCode = 3`) · **Application ID:** `com.kernarix.kynetic`
+> **Current version:** `1.1.0` (`versionCode = 4`) · **Application ID:** `com.kernarix.kynetic`
 
 ---
 
@@ -30,9 +30,16 @@ Pre-built release APKs are published on the [**GitHub Releases**](https://github
 
 ### Workout Logging
 - **Instant local autosave:** Every exercise, set, drop segment, and note is persisted immediately in Room so process death or restarts never lose an active workout.
+- **Clean abandon behavior:** Abandoning an in-progress workout deletes the discarded session instead of storing empty or aborted records in history or backups.
 - **First-class drop sets & segments:** Add multiple `SetSegment` entries inside a single logical set (load, reps, duration, assistance, execution side) alongside warmup, working, drop, and failure set types.
 - **One-handed gym-floor controls:** Inline weight steppers, one-tap previous-performance fill, and a non-blocking rest timer.
 - **Canonical unit handling:** Loads are stored canonically in kilograms (`kg`) and converted cleanly at the UI boundary for `kg` or `lb` display.
+
+### Performance Tracking & Graphs (`Progress` Tab)
+- **Period-over-period percentage gains:** Compare `7D`, `30D`, `90D`, and `All Time` training volume, working sets, total reps, workout count, and average strength improvement with color-coded `%` delta badges.
+- **Interactive workload timeline:** Visual bar chart tracking external volume, working sets, or total reps across adaptive weekly or session buckets with tap-to-inspect readouts.
+- **Exercise progression graphs:** Interactive line & area charts for `Est. 1RM`, `Max Load`, `Session Volume`, and `Total Reps` with tap/drag point scrubbing, PR highlights, baseline-to-latest `%` gains, and variant-mixing disclosures.
+- **Lift & muscle movers:** Ranked lift improvements (including bodyweight/timed rep progression) and muscle workload `%` comparisons against the prior period.
 
 ### Anatomical Exercise Catalogue
 - **65 reviewed built-in exercises** seeded offline on first launch across upper body, lower body, core/trunk, and compound lifts.
@@ -41,7 +48,7 @@ Pre-built release APKs are published on the [**GitHub Releases**](https://github
 - **Customizations:** Create custom exercises, duplicate built-in movements, author custom muscle mappings, or save non-destructive overrides to built-in exercises.
 
 ### 3D & 2D Muscle Exposure Map
-- **Interactive 3D anatomy viewport:** Lazy-loaded Filament / SceneView 3D viewport with camera presets (Front, Back, Left, Right, Reset), orbit/zoom gestures, and tap-to-inspect muscle selection.
+- **Realistic 3D human muscular system:** Lazy-loaded Filament / SceneView viewport rendering a sculpted anatomical GLB model (`human_muscular_system.glb`) with camera presets (Front, Back, Left, Right, Reset), orbit/zoom gestures, and tap-to-inspect muscle selection.
 - **Synchronized 2D body map fallback:** Built-in front/back interactive 2D anatomical canvas for devices without OpenGL ES 3.0 or users who prefer 2D view.
 - **Honest exposure modeling:** Estimates relative or threshold-based training exposure across custom date ranges (never fabricated EMG activation percentages), with bilateral left/right, superficial/deep layer, and isolation filters.
 - **Deep muscle disclosure:** Deep muscles not separately visible on a superficial 3D mesh (such as the rotator cuff, rhomboids, transversus abdominis, and vastus intermedius) are explicitly flagged in the synchronized muscle list and detail sheet.
@@ -76,7 +83,7 @@ kynetic/
 │   ├── dataio/                  # Backup DTOs, JSON serialization, staged validation, migrations
 │   └── designsystem/            # Light/dark theme tokens, tabular typography, heatmap palette, UI components
 ├── visualization/
-│   └── anatomy3d/               # App-owned 3D/2D anatomy contracts, SceneView/Filament adapter, procedural figure
+│   └── anatomy3d/               # App-owned 3D/2D anatomy contracts, SceneView/Filament GLB adapter, procedural/2D fallback
 └── docs/                        # Data dictionary, catalogue authoring, muscle mapping, backup, and 3D specs
 ```
 
