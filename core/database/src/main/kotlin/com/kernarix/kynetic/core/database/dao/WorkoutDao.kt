@@ -149,6 +149,9 @@ interface WorkoutDao {
     @Query("DELETE FROM workout_session WHERE id = :sessionId")
     suspend fun deleteSessionById(sessionId: String)
 
+    @Query("DELETE FROM workout_session WHERE status = 'ABANDONED'")
+    suspend fun deleteAbandonedSessions()
+
     @Query("DELETE FROM workout_session")
     suspend fun deleteAllSessions()
 

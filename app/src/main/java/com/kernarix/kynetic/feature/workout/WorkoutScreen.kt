@@ -440,7 +440,7 @@ fun WorkoutScreen(
     if (showAbandonDialog) {
         ConfirmActionDialog(
             title = "Abandon active workout?",
-            message = "This marks the active workout as abandoned and removes it from your active session slot.",
+            message = "This discards the active workout and its exercises without saving them to history or device storage.",
             confirmLabel = "Abandon",
             onConfirm = {
                 showAbandonDialog = false

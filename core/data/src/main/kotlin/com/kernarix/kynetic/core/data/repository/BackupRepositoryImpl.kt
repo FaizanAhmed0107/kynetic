@@ -301,6 +301,7 @@ class BackupRepositoryImpl @Inject constructor(
                     }
             ),
             workouts = sessions
+                .filter { !it.session.status.equals(WorkoutSessionStatus.ABANDONED.name, ignoreCase = true) }
                 .sortedByDescending { it.session.startedAtEpochMillis }
                 .map { sessionWithEntries ->
                     BackupWorkoutSessionDto(
@@ -570,7 +571,9 @@ class BackupRepositoryImpl @Inject constructor(
                 emptySet()
             }
             for (sessionDto in envelope.workouts) {
-                if (sessionDto.id in existingSessionIds) {
+                if (sessionDto.status.equals(WorkoutSessionStatus.ABANDONED.name, ignoreCase = true) ||
+                    sessionDto.id in existingSessionIds
+                ) {
                     skippedSessions += 1
                     continue
                 }

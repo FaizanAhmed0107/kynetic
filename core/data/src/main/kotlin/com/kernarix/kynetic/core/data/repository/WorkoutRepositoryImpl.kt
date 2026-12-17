@@ -105,6 +105,7 @@ class WorkoutRepositoryImpl @Inject constructor(
         withContext(dispatcherProvider.io) {
             runCatching {
                 database.withTransaction {
+                    workoutDao.deleteAbandonedSessions()
                     val existing = workoutDao.getActiveSession()
                     if (existing != null) {
                         return@withTransaction existing.toDomain()
@@ -194,15 +195,11 @@ class WorkoutRepositoryImpl @Inject constructor(
         withContext(dispatcherProvider.io) {
             runCatching {
                 database.withTransaction {
-                    val existing = checkNotNull(workoutDao.getSessionEntity(sessionId)) {
+                    checkNotNull(workoutDao.getSessionEntity(sessionId)) {
                         "Workout session not found."
                     }
-                    workoutDao.upsertSession(
-                        existing.copy(
-                            status = WorkoutSessionStatus.ABANDONED.name,
-                            endedAtEpochMillis = timeProvider.nowEpochMillis()
-                        )
-                    )
+                    workoutDao.deleteSessionById(sessionId)
+                    workoutDao.deleteAbandonedSessions()
                 }
             }
         }

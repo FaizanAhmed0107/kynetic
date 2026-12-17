@@ -146,6 +146,37 @@ class WorkoutViewModelTest {
         }
     }
 
+    @Test
+    fun abandonWorkoutDiscardsSessionWithoutRecordingIt() = runTest {
+        val workoutRepo = InMemoryWorkoutRepository()
+        val viewModel = WorkoutViewModel(
+            savedStateHandle = SavedStateHandle(),
+            workoutRepository = workoutRepo,
+            exerciseRepository = FakeExerciseRepository(),
+            userPreferencesRepository = FakeUserPreferencesRepository(),
+            catalogueSeeder = FakeCatalogueSeeder()
+        )
+
+        viewModel.uiState.test {
+            awaitItem()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.onStartWorkout("Abandoned Push")
+            testDispatcher.scheduler.advanceUntilIdle()
+            viewModel.onAddExercise("barbell_bench_press")
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(1, workoutRepo.recordedSessions().size)
+
+            viewModel.onAbandonWorkout()
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            val afterAbandon = expectMostRecentItem()
+            assertNull(afterAbandon.session)
+            assertTrue(workoutRepo.recordedSessions().isEmpty())
+        }
+    }
+
     private class FakeCatalogueSeeder : CatalogueSeeder {
         override suspend fun seedIfNeeded(): Result<CatalogueStatus> = Result.success(
             CatalogueStatus("1.0.0-pilot", 26, 44, 1_000L)
@@ -287,10 +318,10 @@ class WorkoutViewModelTest {
             return Result.success(finished!!)
         }
 
+        fun recordedSessions(): List<WorkoutSession> = sessions.value
+
         override suspend fun abandonWorkout(sessionId: String): Result<Unit> {
-            sessions.value = sessions.value.map { s ->
-                if (s.id == sessionId) s.copy(status = WorkoutSessionStatus.ABANDONED) else s
-            }
+            sessions.value = sessions.value.filterNot { it.id == sessionId }
             return Result.success(Unit)
         }
 
